@@ -1,0 +1,294 @@
+# DESIGN.md — Fixious
+
+**Purpose:** Implementation design contract for Fixious, a civic platform for Islamabad.
+**Status:** Brand identity, product scope, tone, and supplied colour tokens are locked. Typography, spacing, layout, component treatments, and breakpoints are proposals, not approved decisions. Do not silently promote proposals to final decisions.
+
+## 1. Product and design objective
+
+Fixious supports two core activities:
+
+1. **Civic reporting:** Citizens submit local problems, follow reports, and understand recorded progress.
+2. **Community participation:** Organizations publish volunteer activities and citizens discover or participate in them.
+
+Design for a credible civic service: official but warm, calm and plain during reporting, and welcoming on community pages. Do not make Fixious look like a generic SaaS dashboard, social network, government portal clone, or futuristic AI product.
+
+**Core principle: trust through visible civic information.** Show what is known, what has happened, when it happened, and who is responsible when that information exists. Never simulate trust with invented statistics, decorative verification badges, or unsupported claims.
+
+### Product truths (MUST)
+
+- A report status must match the actual state recorded by the product or responsible organization.
+- Never imply a report is accepted, assigned, verified, reviewed, or resolved unless the data supports it.
+- Distinguish event time from entry time when both are available.
+- Do not invent an owner, next step, deadline, resolution, organization credential, attendance count, or impact metric.
+- Fixious lists blood donation camps only. It does not assess medical eligibility or guarantee that someone can donate.
+- Distinguish expressing interest, requesting a place, and confirmed registration. They are not interchangeable.
+
+## 2. Locked identity
+
+| Item | Locked decision |
+|---|---|
+| Name | Fixious |
+| Symbol | Rounded “F” with an amber dot |
+| Wordmark | Two amber dots over the two “i” letters |
+| Platform | Desktop-first responsive web; mobile app may be considered later |
+| Language | English first; prepare architecture for future Urdu and RTL |
+| Tone | Official but warm; plain on reporting screens; more casual on community pages |
+| Product focus | Clear report status and history |
+| Colour system | Supplied 60/30/10 system and exact tokens below |
+
+### Logo assets
+
+Use the supplied artwork from `fixious/assets/`. These files are the source of truth. Do not redraw, recreate with CSS, recolour, distort, crop, add effects to, or replace the artwork.
+
+| Variant | File | Use |
+|---|---|---|
+| Primary logo | `assets/fixious-logo-primary.png` | Light surfaces and main header |
+| Reverse logo | `assets/fixious-logo-reverse.png` | Forest/dark surfaces, dark header or footer |
+| Dark symbol | `assets/fixious-symbol-dark.png` | Compact mark on light surfaces |
+| Light symbol | `assets/fixious-symbol-light.png` | Compact mark on dark surfaces |
+| Wordmark | `assets/fixious-wordmark.png` | Wordmark where the symbol is supplied separately |
+| App icon | `assets/fixious-app-icon-1024.png` | App identity/promotional use |
+| PWA icon | `assets/fixious-pwa-192.png` | PWA manifest |
+| Favicons | `assets/favicon-32.png`, `assets/favicon-16.png` | Browser tabs |
+
+Choose the light or dark variant according to its background. Preserve aspect ratio and use `object-fit: contain`. Keep clear space. Do not substitute emoji, generic lettermarks, or plain text for the supplied logo. If the logo cannot be read at a small size, use the matching symbol asset. Exact minimum size and clear-space measurements are not yet defined.
+
+## 3. Colour system (LOCKED)
+
+The supplied palette is authoritative. Do not add brand colours or change token names/values.
+
+| Token | HEX | Purpose |
+|---|---|---|
+| `--forest` | `#0F2E26` | Dark ground, header, hero, dark sections; text on light panels |
+| `--deep` | `#1B4538` | Raised Forest surface, map tiles, dark cards |
+| `--amber` | `#FFB627` | Main action, key marker, active state |
+| `--mist` | `#EDF2E6` | Forms, cards, reading panels; text on dark |
+| `--mist-line` | `#CBD8C4` | Borders/dividers on Mist |
+| `--text-on-dark` | `#EDF2E6` | Main text on Forest/Deep |
+| `--text-soft-on-dark` | `#B9CDBF` | Secondary text on Forest/Deep |
+| `--text-on-light` | `#0F2E26` | Main text on Mist/white |
+| `--text-soft-on-light` | `#3E5A4F` | Secondary text and timestamps on Mist/white |
+| `--input-line` | `#6B8576` | Input/tile outlines on light surfaces |
+| `--white` | `#FFFFFF` | Cards on Mist |
+| `--amber-hover` | `#E6A100` | Amber button hover |
+
+### Status colours and shapes (LOCKED)
+
+Use light values on Mist/white and dark values on Forest/Deep. Always pair colour with the required shape and a text label. Never communicate status through colour alone.
+
+| Status | Light surface | Dark surface | Shape |
+|---|---|---|---|
+| Success / Resolved | `#1F6B3A` | `#7FD3A2` | Circle |
+| Warning / Delayed | `#8A5200` | `#F0C27A` | Triangle |
+| Error / Rejected | `#A8261E` | `#F5A89F` | Square |
+| Information / In progress, Needs info | `#1F57A3` | `#9DC1F0` | Diamond |
+
+Status colours are semantic, not decorative accents.
+
+### 60/30/10 rules (LOCKED)
+
+- Approx. **60% Forest/Deep**, **30% Mist/white**, **10% Amber**.
+- Alternate dark and light sections. Do not make every section or the whole page dark or light.
+- Amber is rare. If a view has more than three amber elements, remove some.
+- Use one Amber primary button per view.
+- Status pages and long forms use a Mist panel. Never place long-form text on Forest.
+
+The source does not define whether the ratio is measured per viewport, page, or whole site, nor how alternating sections apply to dense signed-in workflows. Treating it as page-level composition guidance is a proposal and requires approval. Do not distort task screens to satisfy a literal pixel quota.
+
+### Colour restrictions
+
+- Do not add purple/blue gradients, decorative accent colours, or new brand colours.
+- Do not use Amber for long text or large competing panels. Use Forest text on Amber controls; do not put white text on Amber.
+- Do not use `--mist-line` alone as an input boundary; use `--input-line`.
+- Do not repurpose status colours for unrelated categories.
+- Do not invent dark mode by inverting this palette. Dark mode is not approved.
+
+## 4. Proposed visual system (NOT YET APPROVED)
+
+These are recommendations for review, not locked requirements.
+
+### Direction
+
+**Recommended:** combine **civic editorial** composition for public pages with **public-service console** patterns for reporting, tracking, and complex signed-in work. Use **community-directory** patterns only for volunteer discovery. Do not force every page into one template.
+
+- Civic editorial: clear type hierarchy, broad reading areas, restrained navigation.
+- Public-service console: task-first forms, structured rows, compact metadata, useful tables.
+- Community directory: activity-led listings with organizer, place, date, and purpose visible.
+
+### Typography proposal
+
+Recommended English typeface: **IBM Plex Sans**, subject to approval and testing with real report text, addresses, names, numerals, timestamps, and form labels. Future Urdu should be evaluated in a real RTL prototype; Noto Nastaliq Urdu or Gulzar are candidates, not decisions. Arabic-script coverage does not guarantee correct Urdu Nasta’liq rendering.
+
+Proposed type scale:
+
+| Role | Size | Weight | Line height |
+|---|---:|---:|---:|
+| Display (landing headline only) | 40px | 650–700 | 1.12 |
+| H1 | 32px | 600–650 | 1.2 |
+| H2 | 24px | 600 | 1.25 |
+| H3 | 20px | 600 | 1.3 |
+| Large body | 18px | 400 | 1.55 |
+| Body / form text | 16px | 400 | 1.5 |
+| Small body | 14px | 400 | 1.45 |
+| Label | 14px | 550–600 | 1.3 |
+| Caption | 12px minimum | 450–500 | 1.4 |
+
+Use 45–75 characters per line for long-form content; avoid routinely exceeding 80. Do not use 12px for essential instructions, form labels, or report details. Use tabular numerals for dates, counts, IDs, and times where supported. Keep operational text readable on mobile.
+
+### Spacing proposal
+
+Proposed 4px base scale: `4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80px`. Use consistent tokens rather than arbitrary values. Typical guidance: 8–12px for related metadata, 16–24px within controls and form groups, and 32–48px between distinct content groups. Do not add empty space or cards merely for decoration.
+
+Proposed page gutters: 16px below 480px; 20px at 480–767px; 24px at 768–1023px; 32px at 1024–1439px; 40px at 1440px and above.
+
+### Layout and components proposal
+
+- Public reading content: max width about 1120px.
+- Operational workspace: max width about 1280px; allow wider tables when needed.
+- Use lists for scanning many records; tables for comparison; cards only for independent items that benefit from separation or preview.
+- Do not wrap every section or every form field in a card.
+- Prefer labels above inputs, visible page titles, familiar navigation, and obvious primary actions.
+- Proposed radii: 4/6/8/12px according to component purpose. This is not approved.
+- Proposed iconography: one consistent outline icon family, approximately 1.75–2px stroke. No emoji as interface icons.
+- Proposed navigation: top navigation for public pages; sidebar only for sufficiently complex signed-in workspaces.
+- Proposed breakpoints and widths require review against actual content before approval.
+
+## 5. Product-specific experience rules
+
+### Civic report creation
+
+- Make the form immediately understandable. Use a clear title, visible field labels, concise guidance only where it prevents errors, and one clear submit action.
+- Preserve entered values after recoverable errors.
+- Do not add unnecessary onboarding, marketing copy, or account prompts to the reporting task.
+- Location must have a text-based alternative. Do not imply more location precision than the underlying source provides.
+
+### Report details and timeline
+
+Every report detail view must show a current-status summary and chronological event history. Each event should show the recorded status/event, date/time, and explanation where available. Identify the actor/organization only when known.
+
+Show clearly:
+- Current recorded state.
+- Recorded updates and timestamps.
+- Whether further citizen action is required.
+- Next step only when confirmed.
+- Estimates as estimates, with source/context where available.
+
+Use the locked status colours and shapes. Keep completed events stable. If no history exists, say: **“No status updates have been recorded yet.”** Do not infer delay from elapsed time. If rejected, show the recorded reason if one exists. If more information is needed, state exactly what is requested and how to provide it. Distinguish an organization's resolution update from citizen confirmation if such a mechanism exists.
+
+### Volunteer activities
+
+Show, when available: activity name/purpose, organizer, date/time, location, requirements, capacity/availability, and the actual participation action. Keep useful details visible in discovery results. Do not invent attendance, reviews, impact, or availability. State whether the action expresses interest, requests a place, or confirms registration.
+
+### Organizations
+
+Show organization-provided information distinctly from Fixious-verified information. Use a verification marker only if a real verification process exists and its meaning is documented. Do not invent legal status, partners, founding dates, member counts, awards, or impact statistics.
+
+### Blood donation camps
+
+Use explicit wording such as “Blood donation camp”. Show organizer, date/time, location, and instructions/contact details when available. Do not add eligibility badges, medical screening, risk scores, or eligibility predictions. Suggested note: “Eligibility to donate is determined by the camp’s medical team. Contact the organizer if you have questions about eligibility.”
+
+## 6. Content, interaction, and accessibility
+
+### Voice and microcopy
+
+- Official but warm; calm and direct on reporting screens; welcoming but not overexcited on community pages.
+- Use concrete verbs: “Submit report”, “View update”, “Join activity”, “Contact organizer”.
+- Keep one clear action verb consistent through a flow.
+- Prefer short, scannable sentences. Explain unfamiliar terms where they appear.
+- Avoid unsupported hype such as “revolutionary”, “seamless”, “powerful”, or “next-generation”.
+- Never claim a report is fixed, verified, assigned, or reviewed unless the data confirms it.
+- Error messages should explain what happened, what was saved, and what to do next without blaming the user.
+
+### Interaction and accessibility (MUST)
+
+- Every visible control must work, or be rendered as non-interactive text.
+- Use buttons for actions and links for navigation.
+- Provide visible keyboard focus and keyboard operation for menus, dialogs, filters, and custom controls.
+- Use semantic HTML and programmatic labels; associate validation errors with their fields.
+- Support zoom and assistive technology. Respect `prefers-reduced-motion`.
+- Do not rely on hover, colour, or animation to communicate essential information.
+- Meet WCAG contrast requirements; normal text needs at least 4.5:1 contrast. Interactive target size must meet WCAG 2.2 AA requirements (24×24 CSS px minimum, subject to its exceptions); larger touch targets are preferable.
+- Design loading, empty, error, success, disabled, and focus states, not just the ideal screenshot.
+
+## 7. Anti-generic-design rules for coding agents
+
+The goal is not visual weirdness. It is deliberate design that fits Fixious.
+
+### MUST
+
+- Use the supplied logo, exact locked colour tokens, and actual product behavior.
+- Design each page around its primary user task and real information hierarchy.
+- Use the defined status colours, shapes, and text labels.
+- Use consistent approved tokens once the proposals are signed off.
+- Use real product screens and real civic data only when available and approved.
+- Label demo content clearly in development.
+- Test long names, addresses, missing fields, delayed updates, empty histories, and recoverable errors.
+
+### MUST NOT
+
+- Add purple/blue gradients, glow orbs, glassmorphism, decorative blobs, or unrelated accent colours.
+- Replace or alter the logo.
+- Default every page to a centered hero plus three equal feature cards.
+- Wrap every content group in identical rounded cards.
+- Create fake dashboards, maps, report timelines, testimonials, metrics, or organization credentials.
+- Use colour alone for status.
+- Make the whole interface dark just because Forest is the brand ground.
+- Add decorative animation, parallax, auto-playing motion, or scroll effects.
+- Add a chatbot, AI sparkle, or assistant bubble without an approved, specific user job.
+- Use emoji as interface iconography, placeholder text as labels, fake filters, or inert buttons.
+- Turn a proposal in this document into an approved decision without sign-off.
+- Implement partial Urdu/RTL before an explicit localization decision.
+
+### SHOULD
+
+- Use familiar interaction patterns; depart from convention only when it materially improves the task.
+- Let real report and activity information provide visual interest.
+- Use lists/tables when they serve scanning or comparison better than cards.
+- Use real content in design reviews, not only ideal placeholder data.
+- Ask before changing a locked decision or making an unsupported product assumption.
+
+Before adding an element, ask: **What user task does it support? Why is this treatment better than a simpler one? Is its behavior real? Does it work without colour, hover, or motion? What happens when data is missing or wrong?** If there is no clear answer, omit it or ask.
+
+## 8. Frontend implementation and quality gates
+
+- Define approved design tokens centrally using CSS custom properties or the project's existing token mechanism. Do not scatter raw HEX values or arbitrary spacing values through components.
+- Reuse product components where useful, such as `ReportStatus`, `ReportTimeline`, `ReportSummary`, `ActivityListItem`, and `OrganizationSummary`.
+- Define status colour/shape mappings once, not separately on each page.
+- Keep data/state logic separate from presentation where the project architecture supports it.
+- Use native semantic elements where possible. Avoid unnecessary ARIA when native semantics already express behavior.
+- Keep loading, error, and empty states near the component that owns the data.
+- Load only the font weights/scripts needed. Avoid large decorative assets and animation libraries without a task benefit.
+- Keep map functionality progressive: reporting must retain a text-based location path.
+
+Before merging a page, verify:
+- Contrast, keyboard navigation, visible focus, and reduced-motion behavior.
+- Layout at 320, 375, 768, 1024, 1280, and 1440px widths.
+- Long names/addresses, missing data, loading, empty, and error states.
+- Every visible action is connected to a real supported behavior.
+- Status is understandable through text and shape, not colour alone.
+- No fabricated civic information or unapproved design decisions have entered the page.
+
+## 9. Decisions requiring approval
+
+The following remain proposals or unresolved product decisions:
+
+| Area | Current recommendation / question |
+|---|---|
+| Visual direction | Civic editorial + public-service console; community-directory patterns for activity discovery |
+| English typeface | IBM Plex Sans |
+| Urdu typeface and RTL | Evaluate Noto Nastaliq Urdu or Gulzar in a real prototype |
+| Type scale, spacing, gutters | Values proposed in §4 |
+| Content widths | About 1120px public / 1280px operational |
+| Navigation | Top navigation public; sidebar for complex signed-in work |
+| Radii and icon family | Proposed in §4 |
+| Responsive breakpoints | Validate against real layouts |
+| Dark mode | Not approved; do not implement |
+| 60/30/10 scope | Confirm page-level composition interpretation |
+| Timeline order | Confirm oldest-to-newest presentation |
+| Status/category vocabulary | Must match actual backend-supported values |
+| Organization verification | Define a real process before showing a marker |
+| Participation semantics | Confirm interest vs request vs registration behavior |
+| Location provider/precision | Confirm technical source and privacy expectations |
+| Urdu launch scope | English first; decide separately before localization |
+
+**Rule:** If an implementation decision is not covered here, use the simplest accessible option that fits the task, or ask for approval. Do not invent a new brand or product rule.
