@@ -1,0 +1,5 @@
+[plugins."ponytail@fixious-agent-tools"]
+enabled = true
+
+[plugins."mattpocock-skills@fixious-agent-tools"]
+enabled = true

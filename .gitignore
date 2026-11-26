@@ -1,0 +1,19 @@
+# Installed agent skills and generated agent adapters
+/.agent/skills/
+/.agents/skills/
+/.claude/skills/
+/.claude/agents/
+/.cursor/skills/
+/.cursor/agents/
+/.devin/skills/
+/.gemini/skills/
+/.opencode/skills/
+/.opencode/commands/
+
+# Downloaded plugin installations and caches
+/.agents/plugins/cache/
+/.codex/plugins/
+
+# Personal tool settings
+/.impeccable/config.local.json
+/ahmad.md

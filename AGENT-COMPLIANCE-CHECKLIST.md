@@ -94,3 +94,9 @@ Use this checklist for every page or substantial UI change. Mark each item **Pas
 - [ ] Reviewer has checked the page in use, not only as a static screenshot.
 
 **Release rule:** Any failure involving fabricated civic data, false report progress, inaccessible primary actions, incorrect status semantics, or medical eligibility claims blocks release.
+
+## 10. Agent tooling
+- [ ] Repo-scoped Codex plugins are declared in `.agents/plugins/marketplace.json` and enabled in `.codex/config.toml`.
+- [ ] Review plugin lifecycle hooks before trusting them.
+- [ ] Experimental agent runtimes such as DeepSeek Harness use isolated local development data, never real civic reports, personal information, or production credentials.
+- [ ] Adding an agent runtime to the Fixious application or deployment requires a separate architecture decision.
