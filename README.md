@@ -10,7 +10,7 @@ Fixious connects citizens, organizations and responsible departments through
 civic reporting and community participation workflows. Its current product
 scope and delivery requirements are defined in the PRD.
 
-The current product requirements are in [docs/PRD.md](docs/PRD.md).
+The product requirements and release scope are in [docs/PRD.md](docs/PRD.md). Architecture and API decisions are in [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md), and the relational schema specification is in [docs/db.md](docs/db.md).
 
 ## Technology stack
 
@@ -33,7 +33,9 @@ Fixious workflows are specified but not yet implemented.
 - `frontend/` contains the React application starter.
 - `backend/` contains the NestJS API starter.
 - `docs/PRD.md` contains the current product requirements.
-- `DESIGN.md` records the brand and design contract; proposals still require approval.
+- `SYSTEM_DESIGN.md` and `docs/db.md` contain the tracked system and database specifications.
+- `DESIGN.md` records the approved design baseline and accessibility contract; page layouts still require validation against implemented screens.
+- `DESIGN-DECISION-REGISTER.md` records approval state and deferred decisions.
 - `docs/engineering/` contains shared agent and engineering guidance.
 
 ## Clone the repository

@@ -9,11 +9,11 @@ Fixious is a responsive civic reporting and community engagement platform for Is
 ## Read when the task touches
 
 - Skill invocation or codebase mapping: [`AGENT-TOOLS.md`](AGENT-TOOLS.md) and, for the full local inventory, [`docs/agent-skills-inventory.md`](docs/agent-skills-inventory.md).
-- Product behavior and scope: [`docs/PRD.md`](docs/PRD.md). For API/system design, consult the local working specification if present; no separate API specification exists yet.
+- Product behavior and scope: [`docs/PRD.md`](docs/PRD.md). For architecture, APIs and security design, use [`SYSTEM_DESIGN.md`](SYSTEM_DESIGN.md).
 - Source precedence and document ownership: [`docs/engineering/source-of-truth.md`](docs/engineering/source-of-truth.md).
-- Database or persistence: `docs/db.md`, if present. It is ignored by Git in this workspace; do not recreate or overwrite it. The working system-design specification is also local-only unless added to Git.
+- Database or persistence: [`docs/db.md`](docs/db.md); it is tracked and is authoritative for relational schema details.
 - Backend code: [`backend/AGENTS.md`](backend/AGENTS.md) and [`docs/engineering/backend.md`](docs/engineering/backend.md).
-- Frontend or visual work: [`DESIGN.md`](DESIGN.md), [`DESIGN-DECISION-REGISTER.md`](DESIGN-DECISION-REGISTER.md), [`docs/design-audit.md`](docs/design-audit.md), [`docs/design-system-review.md`](docs/design-system-review.md), [`AGENT-COMPLIANCE-CHECKLIST.md`](AGENT-COMPLIANCE-CHECKLIST.md), and [`docs/engineering/frontend-ui.md`](docs/engineering/frontend-ui.md).
+- Frontend or visual work: [`DESIGN.md`](DESIGN.md), [`DESIGN-DECISION-REGISTER.md`](DESIGN-DECISION-REGISTER.md), [`docs/design-audit.md`](docs/design-audit.md), [`AGENT-COMPLIANCE-CHECKLIST.md`](AGENT-COMPLIANCE-CHECKLIST.md), and [`docs/engineering/frontend-ui.md`](docs/engineering/frontend-ui.md).
 - Security or data handling: [`docs/engineering/data-security.md`](docs/engineering/data-security.md).
 - Tests or verification: [`docs/engineering/testing-verification.md`](docs/engineering/testing-verification.md).
 

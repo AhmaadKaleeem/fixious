@@ -7,7 +7,7 @@ This document sets the reading order when Fixious documents overlap. It does not
 | Subject | Authority | Owns |
 |---|---|---|
 | Product purpose, users, requirements, scope, acceptance, exclusions | [`../PRD.md`](../PRD.md) | What Fixious must do and what is included in each delivery. |
-| Architecture, module boundaries, API contracts, security design and implementation decisions | [`../Fixious_Product_Requirements_and_System_Design.docx`](../Fixious_Product_Requirements_and_System_Design.docx) | How the product is intended to be built. Its pending choices remain pending. |
+| Architecture, module boundaries, API contracts, security design and implementation decisions | [`../../SYSTEM_DESIGN.md`](../../SYSTEM_DESIGN.md) | How the product is intended to be built. Its open implementation choices remain explicit. |
 | Relational schema, constraints, indexes and migration requirements | [`../db.md`](../db.md) | The detailed persistence design, within product and system-design constraints. |
 | Visual identity, UI behavior, content, accessibility and frontend interaction rules | [`../../DESIGN.md`](../../DESIGN.md) | How supported product behavior is presented and interacted with. |
 | Design approval state | [`../../DESIGN-DECISION-REGISTER.md`](../../DESIGN-DECISION-REGISTER.md) | Whether a design choice is locked, proposed, future, or needs clarification. It does not replace DESIGN.md's detailed rules. |
@@ -15,15 +15,16 @@ This document sets the reading order when Fixious documents overlap. It does not
 ## Conflict rules
 
 1. The PRD wins over every other document on product behavior, priority, scope and acceptance. Update it first when product scope changes.
-2. System design must implement the PRD. The PRD does not prescribe architecture unless it states a product constraint.
-3. The database specification must implement both the PRD and system design. For field-level persistence detail, use db.md; if its schema changes product behavior or contradicts an approved API/domain contract, resolve the conflict in the higher-level source first.
-4. DESIGN.md governs visual and interaction treatment only where it matches supported product behavior. PRD, API and domain contracts determine what the interface may claim or let a user do.
-5. The design register determines approval status. A proposal in DESIGN.md remains unapproved when the register says Proposed or Needs clarification.
-6. `README.md`, `PRODUCT.md`, `docs/design-audit.md`, this document and generated code maps are navigation, summary or analysis artifacts; they do not override the sources above.
-7. `AGENTS.md` files route agents to relevant sources; they are not product, API or schema specifications.
+2. SYSTEM_DESIGN.md implements the PRD and owns architecture/API choices. It cannot redefine product behavior or scope.
+3. db.md implements the PRD and system design. It owns relational schema, constraints and database transaction details; schema decisions must not contradict approved behavior.
+4. DESIGN.md owns visual and interaction rules. It cannot change product behavior, privacy boundaries or API/domain semantics.
+5. The design register tracks approval state. A decision marked Approved baseline in the register is binding, subject to the validation limits recorded in DESIGN.md; Deferred remains out of scope.
+6. The DOCX is a reference/export of the system-design source. SYSTEM_DESIGN.md wins if they differ. Keep the DOCX optional and do not edit it as a second authority.
+7. `README.md`, `PRODUCT.md`, `docs/design-audit.md`, this document and generated code maps are navigation, summary or analysis artifacts; they do not override the sources above.
+8. `AGENTS.md` files route agents to relevant sources; they are not product, API or schema specifications.
 
 When changing an authoritative decision, update its owning source and then reconcile dependent documents. Record unresolved conflicts rather than silently choosing a winner outside this hierarchy.
 
-## Sharing limitation
+## Clean-clone availability
 
-In this workspace, `docs/db.md` is ignored by Git and the system-design DOCX is untracked. Both are readable locally but will be absent from a clean clone unless deliberately added to version control or replaced with tracked equivalents. Until that is addressed, do not describe either as a team-shared implementation authority. The existing `.gitignore` is not changed here.
+PRD.md, SYSTEM_DESIGN.md, db.md, DESIGN.md, and the design decision register are tracked sources and must be present in a clean clone. The source DOCX is optional and may be absent; it is retained locally as a reference/export. Do not make implementation depend on it.

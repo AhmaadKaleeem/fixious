@@ -10,8 +10,7 @@
 /.opencode/skills/
 /.opencode/commands/
 
-# Important Docs
-/docs/db.md
+# Local reference export; SYSTEM_DESIGN.md is authoritative.
 /docs/Fixious_Product_Requirements_and_System_Design.docx
 
 # Downloaded plugin installations and caches

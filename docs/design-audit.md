@@ -1,39 +1,26 @@
-# Existing design audit
+# Fixious design audit
 
-This audit records what the current design contract says. It does not approve the proposals below or change the product design.
+**Status:** Contract audit updated 2026-11-29. No implemented Fixious screens have been visually validated yet.
 
-## Confirmed decisions
+## Locked identity and product truth
 
-- Fixious name, supplied rounded-F/amber-dot logo artwork, and supplied logo variants.
-- Desktop-first responsive web; English first, with future Urdu/RTL support in mind.
-- Official but warm voice; plain civic-reporting flows and warmer community pages.
-- Exact Forest/Deep/Amber/Mist/supporting color tokens, semantic status colors and shapes, and the stated 60/30/10 brand direction.
-- Truthful report states and histories; no invented ownership, verification, metrics, or outcomes.
-- Accessibility requirements include semantic controls, keyboard support, focus visibility, reduced-motion support, non-color status cues, and WCAG contrast/target guidance.
+- Preserve the supplied Fixious logo and exact Forest/Deep/Amber/Mist tokens.
+- Keep the desktop-first responsive web and English-first direction; Urdu/RTL and dark mode are deferred.
+- Use the approved official-but-warm voice and truthful report states.
+- Public API/UI projections never expose personal identity or contact information. Visibility and anonymity remain separate product controls.
+- Organization verification requires a recorded manual platform-admin decision, including explicit approval of the nominated first manager.
+- Status meaning uses the approved semantic colours, required shapes and text labels.
 
-## Existing but incomplete
+## Approved design starting baseline
 
-- Layout families are recommended for public reading, reporting work, and activity discovery, but are proposals rather than approved templates.
-- Typography, type scale, spacing, gutters, content widths, radii, icon family, navigation, and breakpoints have example values but are not approved.
-- Empty, loading, error, focus, disabled, and success behavior is required, but component-level patterns are not specified.
-- Dashboard guidance emphasizes real data and operational roles; no approved dashboard layout or visual pattern is defined.
-- Responsive design is required, and screen widths are named for review, but breakpoint rules are still proposals.
+The approved layout families, type and spacing values, gutters, widths, navigation, radii, composition guidance, and accessibility requirements are recorded in DESIGN.md ?4 and ?6 and summarized in DESIGN-DECISION-REGISTER.md. Values are approved as starting defaults, not visually validated outcomes.
 
-## Unresolved decisions
+## Implementation evidence still needed
 
-See `DESIGN.md` §9 and `DESIGN-DECISION-REGISTER.md`. They leave visual direction, English/Urdu typography, layout tokens and widths, navigation, component treatments, responsive breakpoints, dark mode, the scope of 60/30/10, timeline ordering, backend status/category vocabulary, verification semantics, participation action semantics, location provider/precision, and logo clear-space/minimum size open or pending.
+- The frontend still contains Vite/React starter content and default purple/light-dark styling; it is not a Fixious interface and does not validate the approved baseline.
+- No Fixious report, activity, form, or operations screen exists to evaluate typography, spacing, navigation, page composition, or responsive behavior.
+- Component-level loading, empty, error, success, focus, and disabled treatments still need inspection when implemented.
 
-## Conflicts and inconsistencies
+## Validation required before calling a screen complete
 
-- The original `DESIGN.md` and `README.md` logo paths did not match the lowercase root `assets/` directory. Their paths now resolve to the supplied files.
-- The frontend still contains Vite starter content and purple/default light-dark styling. This conflicts with the locked Fixious design direction if reused, but it is scaffolding rather than an implemented Fixious interface.
-- No UI or backend workflow is implemented yet. The PRD and database specification define intended states, but there are no runtime values to validate visual mappings against.
-
-## Recommendations requiring approval
-
-- Approve or revise the proposed visual direction and specific type/layout/component defaults before treating them as shared design tokens.
-- Decide how 60/30/10 applies to task-heavy signed-in screens, and confirm report timeline ordering and participation action wording against product behavior.
-- Define organization-verification and location-precision meanings before adding visible badges or map claims.
-- Obtain or approve logo clear-space and minimum-size values before enforcing numeric measurements.
-
-Do not change the brand assets or promote any proposal while these decisions remain open.
+Review actual screens at 320, 375, 768, 1024, 1280 and 1440px widths. Check real report text, names, addresses, missing and long content, form errors, status history, keyboard operation, visible focus, contrast, touch targets and reduced-motion behavior. Record evidence and changes here; keep the product contract and decision register synchronized.

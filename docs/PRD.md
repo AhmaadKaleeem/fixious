@@ -114,6 +114,9 @@ Organization capabilities depend on type and verified permissions. Do not assume
 - Organizations can apply to join the platform.
 - Platform administrators can review applications.
 - Administrators can approve, reject or request additional information.
+- Every application nominates the user who will be its first organization manager.
+- A platform administrator must explicitly approve both the organization and its nominated first manager as part of the verification decision.
+- The first manager receives an active organization-admin membership only after both approvals are recorded; application submission alone grants no organization role.
 - Approved organizations receive an operational organization record.
 - Organizations can contain departments and members.
 - Organization-specific roles are enforced through memberships.
@@ -130,7 +133,9 @@ Citizens can submit a report containing:
 - Optional images.
 - Report context: public community or university.
 - Visibility: public or private.
-- Public anonymity preference.
+- Anonymity preference, stored separately from visibility.
+
+Visibility controls who may access the report. Anonymity controls whether the reporter's identity is displayed to authorized non-administrator responders. Neither setting changes the public API rule that personal identity and contact information are never public.
 
 The platform supports community problems such as:
 - Roads and infrastructure.
@@ -148,8 +153,9 @@ The category list must be configurable.
 
 - Public reports can be discovered by other users.
 - Private reports are restricted to the reporter, platform administrators and authorized responsible staff.
-- Anonymous public reports hide the reporter's identity from public users.
-- Anonymity does not hide identity from authorized administrators.
+- Visibility determines who can access report content; anonymity independently determines whether the reporter's identity is visible to authorized non-administrator responders.
+- Public report responses never expose the reporter's personal identity or contact information, whether the report is anonymous or not.
+- Anonymous reports hide the reporter's identity from responsible staff and public users. Platform administrators may access identity when required for moderation or operations.
 - Personal contact details are never exposed through public APIs.
 - University reports are associated with the relevant university context.
 - University report access follows university membership and authorization rules.
@@ -165,16 +171,19 @@ Additional states:
 - `REOPENED`
 - `WITHDRAWN`
 
+The MVP supports `SUBMITTED`, `UNDER_REVIEW`, `ASSIGNED`, `IN_PROGRESS`, `RESOLVED` and `REJECTED`. `REOPENED` and `WITHDRAWN` are later states. The state representation must remain extensible; do not constrain it to a database enum that requires destructive schema changes to add a future state.
+
 Requirements:
 - Citizens can view their report's current status.
 - Report details expose a chronological status history.
+- Every status transition is recorded from the MVP, including actor, timestamp and optional note.
 - Authorized staff can update assigned reports.
 - Resolution requires a note.
 - Resolution evidence images are optional.
 - Citizens can withdraw their own reports under permitted conditions.
 - Reopening follows authorized transition rules.
 - Every status change records its actor, timestamp and optional note.
-- Assignment history is preserved.
+- Assignment information and assignment history are preserved from the MVP, including the active assignment and prior assignments when reassigned.
 
 ### FR-06: Report review and assignment
 
@@ -246,10 +255,10 @@ Registration statuses:
 
 Capacity rules:
 - Maximum = target volunteers + additional allowance.
-- Pending and approved applications consume capacity.
-- Rejected and withdrawn applications release capacity.
-- Approval does not consume a second slot.
-- Registration and capacity enforcement happen transactionally.
+- Pending applications do not consume capacity; only approved applications occupy a place.
+- Rejecting or withdrawing an approved application releases its place; rejecting or withdrawing a pending application does not change occupied capacity.
+- Approving an application atomically checks and consumes an available place in PostgreSQL. If capacity is full, the approval fails without changing the pending application.
+- Application and approval state changes are transactionally enforced.
 - Duplicate active applications are prevented at database level.
 
 No temporary multi-minute capacity holds are required.
@@ -439,7 +448,7 @@ The MVP must demonstrate complete end-to-end journeys, not disconnected screens.
 6. Citizen tracks the result.
 
 **Journey B: Volunteer activity**
-1. Administrator verifies an organization.
+1. A platform administrator verifies an organization and explicitly approves its nominated first manager.
 2. Authorized organization representative creates an activity.
 3. Citizen discovers the activity.
 4. Citizen submits an application.
@@ -450,11 +459,15 @@ The MVP must demonstrate complete end-to-end journeys, not disconnected screens.
 - Authentication and RBAC.
 - Users and organization memberships.
 - Organization verification.
+- Explicit first-manager approval during organization verification.
 - Basic department structure.
 - Report creation and listing.
 - Report assignment and status updates.
+- Report status history and preserved assignment information.
+- Public report projections exclude reporter identity and contact information. The data model keeps visibility and anonymity as separate controls; private-report access and anonymity controls are later scope.
 - Activity creation and discovery.
 - Registration and approval.
+- Activity capacity enforced when applications are approved; pending applications do not reserve places.
 - Basic dashboards.
 - Essential validation and error handling.
 - End-to-end tests and deployment.
@@ -463,16 +476,15 @@ The MVP must demonstrate complete end-to-end journeys, not disconnected screens.
 
 Days 8–15 extend the MVP with:
 
-- Public/private report visibility.
-- Anonymous reporting.
+- Private report access and user-selectable anonymity, kept as separate controls. Public responses continue to hide personal identity and contact information.
+- University-specific report context and access rules.
 - Report comments and support.
 - Report reopening and withdrawal.
-- Full assignment and status histories.
 - Image upload and watermarked public derivatives.
 - Geographic coordinates and map integration.
 - Advanced report and activity filters.
 - Activity editing and cancellation.
-- Capacity enforcement and registration withdrawal.
+- Registration withdrawal, editing published capacity, and attendance.
 - Attendance management.
 - In-app and email notifications.
 - Basic analytics.
@@ -524,6 +536,7 @@ The project is complete when:
 ### Organizations
 - An organization can apply.
 - An administrator can verify or reject it.
+- The platform administrator explicitly approves the nominated first manager as part of organization verification.
 - Verified organization members have only their authorized capabilities.
 - Users can belong to multiple organizations.
 
@@ -531,7 +544,7 @@ The project is complete when:
 - An authorized organization can publish an activity.
 - Citizens can apply.
 - Organization representatives can approve or reject applications.
-- Capacity cannot be exceeded under concurrent requests.
+- Pending applications do not consume capacity. Approval atomically checks and consumes capacity in PostgreSQL, and capacity cannot be exceeded under concurrent approvals.
 - Attendance can be recorded for approved participants.
 
 ### Platform
@@ -551,9 +564,8 @@ The project is complete when:
 The following details require final implementation-level confirmation:
 
 - Exact university email/domain verification process.
-- Whether university reports can be private, public or both in every context.
 - Exact report transition permissions and reopening time limits.
-- Whether organization membership is self-requested, invitation-based or administrator-managed.
+- How additional organization members are added after the first manager is approved.
 - Exact location/map provider.
 - File storage provider and upload limits.
 - Email provider.
@@ -567,11 +579,12 @@ Do not silently guess these details. Record decisions before implementing affect
 ### Change-control rules
 
 - This PRD is the product requirements source of truth.
-- `db.md` must implement these requirements.
+- `db.md` must implement these requirements and PostgreSQL integrity rules.
+- `SYSTEM_DESIGN.md` owns the architecture and API design needed to implement these requirements.
 - `DESIGN.md` governs visual and interaction design.
-- Architecture and API specifications must remain consistent with all three.
+- The database, API and design documents must remain consistent with PRD behavior; the interface must reflect supported API/domain behavior without redefining it.
 - A change to product scope must update the PRD first.
 - A change to data structure must update `db.md` and include a migration.
 - Do not expand the 15-day scope without an explicit priority trade-off.
 
-**Current status:** Consolidated PRD based on the existing project discussions and later confirmed decisions. Ready for final scope reconciliation and implementation planning.
+**Current status:** Approved product and delivery source of truth. The approved MVP decisions are incorporated above; details still listed in §10 remain open until they affect implementation.

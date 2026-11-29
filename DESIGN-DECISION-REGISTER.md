@@ -1,35 +1,35 @@
-# Fixious — Design Decision Register
+# Fixious Design Decision Register
 
-This register separates inherited decisions from recommendations. “Proposed” does not mean approved.
+This register records approved decisions and deferred choices. Approved starting baselines guide implementation; they are not proof that an implemented page has passed visual or usability review.
 
-| Design area | Current status | Recommendation | Approval required |
-|---|---|---|---|
-| Product name and logo | Finalized | Preserve Fixious wordmark, rounded F, amber dot, amber dots on both i letters | No, unless identity changes are requested |
-| Platform direction | Finalized | Desktop-first responsive web; mobile app later | No |
-| Language | Finalized | English first; prepare for future Urdu/RTL | No |
-| Product tone | Finalized | Official but warm; calm reporting, warmer community pages | No |
-| Core trust model | Finalized | Transparent report status timeline | No |
-| Brand colours | Finalized | Preserve all supplied tokens and HEX values | No |
-| Status colours and shapes | Finalized | Use surface-specific colour pairs and required circle/triangle/square/diamond shapes | No |
-| Blood donation scope | Finalized | List camps only; no medical eligibility decision | No |
-| Visual direction | Proposed | Civic editorial + public-service console; community directory treatment for activities | Yes |
-| English typeface | Proposed | IBM Plex Sans | Yes |
-| Urdu typeface | Future / needs clarification | Evaluate Noto Nastaliq Urdu or Gulzar during full RTL prototype | Yes, when localization begins |
-| Type scale | Proposed | Use the scale in DESIGN.md §4 (proposed visual system) | Yes |
-| Spacing scale | Proposed | 4px base scale in DESIGN.md §4 (proposed visual system) | Yes |
-| Page gutters | Proposed | Responsive gutters in DESIGN.md §4 (proposed visual system) | Yes |
-| Content widths | Proposed | 1120px public reading, 1280px operational workspace | Yes |
-| Navigation model | Proposed | Top navigation for public pages; sidebar only for complex workspaces | Yes |
-| Component radii | Proposed | 4/6/8/12px according to component purpose | Yes |
-| Iconography | Proposed | One outline icon family, consistent 1.75–2px stroke | Yes |
-| Motion | Proposed | Short, functional transitions; reduced-motion support | Yes |
-| Responsive breakpoints | Proposed | Validate ranges in DESIGN.md §4 against real layouts | Yes |
-| Dark mode | Needs clarification | Do not implement until separately designed and approved | Yes |
-| 60/30/10 scope | Needs clarification | Interpret as page composition guidance, not literal pixel quota; preserve Mist task surfaces | Yes |
-| Section alternation on task pages | Needs clarification | Clarify how alternating dark/light sections apply to signed-in forms and report workflows | Yes |
-| Timeline order | Needs clarification | Recommend oldest-to-newest chronological order, current state clearly highlighted | Yes |
-| Report categories/status vocabulary | Needs clarification | Use only backend-supported values | Yes |
-| Organization verification | Needs clarification | No badge until a real verification process and definition exist | Yes |
-| Participation action semantics | Needs clarification | Distinguish expressing interest, requesting a place, and confirmed registration | Yes |
-| Location provider and precision | Needs clarification | Provide text alternative and communicate precision honestly | Yes |
-| Logo minimum size and clear space | Needs clarification | Obtain original asset specifications or approve measured values | Yes |
+| Design area | Status | Approved baseline / next action |
+|---|---|---|
+| Product name and logo | Finalized | Preserve the supplied Fixious wordmark, rounded F, amber dot, and amber dots on both i letters. |
+| Platform direction | Finalized | Desktop-first responsive web; mobile app may be considered later. |
+| Language | Finalized | English first; preserve the option for future Urdu/RTL. |
+| Product tone | Finalized | Official but warm; calm reporting and warmer community pages. |
+| Core trust model | Finalized | Truthful report status and recorded event history. |
+| Brand colours and status shapes | Finalized | Preserve supplied tokens and semantic status colour/shape pairs. |
+| Accessibility | Approved baseline | Semantic controls, keyboard operation, visible focus, reduced motion, non-colour status cues, WCAG 2.2 AA contrast and target-size guidance; see DESIGN.md ?6. |
+| Blood donation scope | Finalized | List camps only; no medical eligibility decision. |
+| Visual direction | Approved baseline; unvalidated | Civic editorial for public pages, public-service console for operational work, community-directory patterns for activity discovery. Validate actual screens. |
+| English typeface | Approved baseline; unvalidated | IBM Plex Sans with system sans-serif fallback. Check real content and loading in implemented screens. |
+| Type scale | Approved baseline; unvalidated | Values in DESIGN.md ?4; validate hierarchy on actual report, activity, form and operations screens. |
+| Spacing scale | Approved baseline; unvalidated | 4px base scale in DESIGN.md ?4; validate rhythm on actual screens. |
+| Page gutters | Approved baseline; unvalidated | Responsive starting values in DESIGN.md ?4; validate at the required review widths. |
+| Content widths | Approved baseline; unvalidated | About 1120px public reading / 1280px operational work; validate against real content. |
+| Navigation | Approved baseline; unvalidated | Top navigation for public pages; sidebar only for sufficiently complex signed-in workspaces. |
+| Component radii | Approved baseline; unvalidated | 4/6/8/12px by component purpose; avoid universal card containers. |
+| Iconography | Deferred | No library selected. Select one outline family only when implementation has a concrete need. |
+| Motion | Approved baseline | Short functional transitions and reduced-motion support. |
+| Responsive breakpoints | Approved starting baseline; unvalidated | Gutter ranges in DESIGN.md ?4; review layouts at 320, 375, 768, 1024, 1280 and 1440px. |
+| 60/30/10 application | Approved | Page-composition guidance, not a literal pixel quota; task screens must remain readable and usable. |
+| Dark mode | Deferred | Do not implement without a separate design. |
+| Urdu typeface and RTL | Deferred | Evaluate with a complete RTL design and real-content prototype. |
+| Report timeline | Approved | Oldest-to-newest; highlight current status and show only recorded events. |
+| Report privacy | Approved product constraint | Visibility and anonymity are independent. Public responses never expose personal identity or contact details. |
+| Organization verification | Approved product constraint | Manual platform-admin verification; the administrator separately approves the nominated first manager. Define evidence criteria when implementing the workflow. |
+| Participation semantics | Approved product constraint | Apply is a request; approval is subject to available capacity and is not attendance. |
+| Location provider and precision | Deferred | Decide when map integration is scheduled; text entry remains available. |
+| Logo minimum size and clear space | Needs measurement | Follow original asset guidance or approve measured values before adding numeric constraints. |
+| Page-level validation | Pending implementation | No page layout is considered visually validated until checked against an implemented screen. Record findings in docs/design-audit.md. |

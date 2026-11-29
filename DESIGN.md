@@ -1,7 +1,7 @@
 # DESIGN.md — Fixious
 
 **Purpose:** Implementation design contract for Fixious, a civic platform for Islamabad.
-**Status:** Brand identity, product scope, tone, and supplied colour tokens are locked. Typography, spacing, layout, component treatments, and breakpoints are proposals, not approved decisions. Do not silently promote proposals to final decisions.
+**Status:** Brand identity, product scope, tone, colour tokens, and the §4 visual baseline are approved. Typography, spacing, navigation, responsive behavior, and page composition remain unvalidated against implemented screens. Icon library, dark mode, and Urdu/RTL are deferred.
 
 ## 1. Product and design objective
 
@@ -88,12 +88,12 @@ Status colours are semantic, not decorative accents.
 ### 60/30/10 rules (LOCKED)
 
 - Approx. **60% Forest/Deep**, **30% Mist/white**, **10% Amber**.
-- Alternate dark and light sections. Do not make every section or the whole page dark or light.
+- Use dark and light surfaces to establish hierarchy where the page structure supports it; do not force alternating sections into task-heavy screens.
 - Amber is rare. If a view has more than three amber elements, remove some.
 - Use one Amber primary button per view.
 - Status pages and long forms use a Mist panel. Never place long-form text on Forest.
 
-The source does not define whether the ratio is measured per viewport, page, or whole site, nor how alternating sections apply to dense signed-in workflows. Treating it as page-level composition guidance is a proposal and requires approval. Do not distort task screens to satisfy a literal pixel quota.
+Treat 60/30/10 as page-composition guidance, not a literal pixel quota for every viewport or workflow. The visual balance of actual reporting and operations screens has not yet been validated; prioritize readable work surfaces and task completion when validating implemented layouts.
 
 ### Colour restrictions
 
@@ -101,57 +101,65 @@ The source does not define whether the ratio is measured per viewport, page, or 
 - Do not use Amber for long text or large competing panels. Use Forest text on Amber controls; do not put white text on Amber.
 - Do not use `--mist-line` alone as an input boundary; use `--input-line`.
 - Do not repurpose status colours for unrelated categories.
-- Do not invent dark mode by inverting this palette. Dark mode is not approved.
+- Do not invent dark mode by inverting this palette. Dark mode is deferred.
 
-## 4. Proposed visual system (NOT YET APPROVED)
+## 4. Approved visual baseline (not yet visually validated)
 
-These are recommendations for review, not locked requirements.
+The following baseline is approved for implementation. No completed Fixious screens have been evaluated against it yet. Validate typography, spacing, navigation, responsive behavior, and page composition on actual report, activity, form, and operations screens. Approval of these starting defaults is not evidence that a page layout has passed visual or usability review. Record evidence and any resulting changes in the design audit and this contract.
 
-### Direction
+### Direction and page families
 
-**Recommended:** combine **civic editorial** composition for public pages with **public-service console** patterns for reporting, tracking, and complex signed-in work. Use **community-directory** patterns only for volunteer discovery. Do not force every page into one template.
+Use **civic editorial** composition for public information, **public-service console** patterns for reporting, tracking, and operational work, and **community-directory** patterns for activity discovery. These are layout families, not finished page specifications. Let each screen's primary user task and real information hierarchy determine its layout.
 
 - Civic editorial: clear type hierarchy, broad reading areas, restrained navigation.
 - Public-service console: task-first forms, structured rows, compact metadata, useful tables.
 - Community directory: activity-led listings with organizer, place, date, and purpose visible.
 
-### Typography proposal
+### Typography
 
-Recommended English typeface: **IBM Plex Sans**, subject to approval and testing with real report text, addresses, names, numerals, timestamps, and form labels. Future Urdu should be evaluated in a real RTL prototype; Noto Nastaliq Urdu or Gulzar are candidates, not decisions. Arabic-script coverage does not guarantee correct Urdu Nasta’liq rendering.
-
-Proposed type scale:
+Use **IBM Plex Sans** for English UI text with a system sans-serif fallback. Validate it against real report text, addresses, names, numerals, timestamps, and form labels. Load only the font weights needed.
 
 | Role | Size | Weight | Line height |
 |---|---:|---:|---:|
-| Display (landing headline only) | 40px | 650–700 | 1.12 |
-| H1 | 32px | 600–650 | 1.2 |
+| Display (landing headline only) | 40px | 650?700 | 1.12 |
+| H1 | 32px | 600?650 | 1.2 |
 | H2 | 24px | 600 | 1.25 |
 | H3 | 20px | 600 | 1.3 |
 | Large body | 18px | 400 | 1.55 |
 | Body / form text | 16px | 400 | 1.5 |
 | Small body | 14px | 400 | 1.45 |
-| Label | 14px | 550–600 | 1.3 |
-| Caption | 12px minimum | 450–500 | 1.4 |
+| Label | 14px | 550?600 | 1.3 |
+| Caption | 12px minimum | 450?500 | 1.4 |
 
-Use 45–75 characters per line for long-form content; avoid routinely exceeding 80. Do not use 12px for essential instructions, form labels, or report details. Use tabular numerals for dates, counts, IDs, and times where supported. Keep operational text readable on mobile.
+Keep long-form lines around 45?75 characters and avoid routinely exceeding 80. Do not use 12px text for essential instructions, form labels, or report details. Use tabular numerals for dates, counts, IDs, and times where supported. Keep operational text readable on mobile.
 
-### Spacing proposal
+Urdu is deferred. Evaluate Noto Nastaliq Urdu or Gulzar only in a complete RTL prototype with real content. Arabic-script coverage alone does not guarantee correct Urdu Nasta?liq rendering.
 
-Proposed 4px base scale: `4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80px`. Use consistent tokens rather than arbitrary values. Typical guidance: 8–12px for related metadata, 16–24px within controls and form groups, and 32–48px between distinct content groups. Do not add empty space or cards merely for decoration.
+### Spacing and responsive gutters
 
-Proposed page gutters: 16px below 480px; 20px at 480–767px; 24px at 768–1023px; 32px at 1024–1439px; 40px at 1440px and above.
+Use the approved 4px spacing scale: `4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80px`. Prefer consistent tokens over arbitrary values. Starting guidance: 8?12px for related metadata, 16?24px within controls and form groups, and 32?48px between distinct content groups. Validate the rhythm on actual screens; do not add empty space or cards for decoration.
 
-### Layout and components proposal
+Approved starting page gutters: 16px below 480px; 20px at 480?767px; 24px at 768?1023px; 32px at 1024?1439px; 40px at 1440px and above. These are layout guidance, not framework breakpoint requirements. Validate them against actual responsive screens.
+
+### Layout, navigation, and components
 
 - Public reading content: max width about 1120px.
-- Operational workspace: max width about 1280px; allow wider tables when needed.
-- Use lists for scanning many records; tables for comparison; cards only for independent items that benefit from separation or preview.
-- Do not wrap every section or every form field in a card.
+- Operational workspace: max width about 1280px; allow wider tables when useful.
+- Use lists for scanning many records, tables for comparison, and cards only for independent items that benefit from separation or preview.
+- Do not wrap every section or form field in a card.
 - Prefer labels above inputs, visible page titles, familiar navigation, and obvious primary actions.
-- Proposed radii: 4/6/8/12px according to component purpose. This is not approved.
-- Proposed iconography: one consistent outline icon family, approximately 1.75–2px stroke. No emoji as interface icons.
-- Proposed navigation: top navigation for public pages; sidebar only for sufficiently complex signed-in workspaces.
-- Proposed breakpoints and widths require review against actual content before approval.
+- Use 4/6/8/12px radii according to component purpose; rounded cards are not the default container.
+- Use top navigation for public pages and a sidebar only for sufficiently complex signed-in workspaces. Validate navigation on implemented screens.
+- Use the review widths in ?8 (320, 375, 768, 1024, 1280, and 1440px) during responsive checks.
+- The icon family is deferred. When icons are needed, use one consistent outline family at approximately 1.75?2px stroke; never use emoji as interface icons.
+
+### Composition and accessibility
+
+Treat the locked 60/30/10 palette as page-composition guidance, not a literal pixel quota for every viewport or workflow. Use dark and light surfaces where they support hierarchy; do not force alternating sections into task-heavy screens. Preserve readable Mist work surfaces and one Amber primary action per view.
+
+Accessibility is part of the approved baseline: semantic controls and labels, keyboard operation, visible focus, zoom and assistive-technology support, reduced-motion support, and states for loading, empty, error, success, disabled, and focus. Meet WCAG 2.2 AA contrast and target-size guidance: normal text needs at least 4.5:1 contrast, and interactive targets need at least 24?24 CSS pixels except where WCAG exceptions apply. Never rely on colour, hover, or motion alone.
+
+Dark mode and Urdu/RTL remain deferred. Implement neither without a complete, separately reviewed design.
 
 ## 5. Product-specific experience rules
 
@@ -219,7 +227,7 @@ The goal is not visual weirdness. It is deliberate design that fits Fixious.
 - Use the supplied logo, exact locked colour tokens, and actual product behavior.
 - Design each page around its primary user task and real information hierarchy.
 - Use the defined status colours, shapes, and text labels.
-- Use consistent approved tokens once the proposals are signed off.
+- Use the approved starting tokens in ?4 and validate them against actual screens.
 - Use real product screens and real civic data only when available and approved.
 - Label demo content clearly in development.
 - Test long names, addresses, missing fields, delayed updates, empty histories, and recoverable errors.
@@ -236,7 +244,7 @@ The goal is not visual weirdness. It is deliberate design that fits Fixious.
 - Add decorative animation, parallax, auto-playing motion, or scroll effects.
 - Add a chatbot, AI sparkle, or assistant bubble without an approved, specific user job.
 - Use emoji as interface iconography, placeholder text as labels, fake filters, or inert buttons.
-- Turn a proposal in this document into an approved decision without sign-off.
+- Treat an uninspected page layout as visually validated.
 - Implement partial Urdu/RTL before an explicit localization decision.
 
 ### SHOULD
@@ -268,27 +276,21 @@ Before merging a page, verify:
 - Status is understandable through text and shape, not colour alone.
 - No fabricated civic information or unapproved design decisions have entered the page.
 
-## 9. Decisions requiring approval
+## 9. Deferred decisions and validation limits
 
-The following remain proposals or unresolved product decisions:
-
-| Area | Current recommendation / question |
+| Area | Status |
 |---|---|
-| Visual direction | Civic editorial + public-service console; community-directory patterns for activity discovery |
-| English typeface | IBM Plex Sans |
-| Urdu typeface and RTL | Evaluate Noto Nastaliq Urdu or Gulzar in a real prototype |
-| Type scale, spacing, gutters | Values proposed in §4 |
-| Content widths | About 1120px public / 1280px operational |
-| Navigation | Top navigation public; sidebar for complex signed-in work |
-| Radii and icon family | Proposed in §4 |
-| Responsive breakpoints | Validate against real layouts |
-| Dark mode | Not approved; do not implement |
-| 60/30/10 scope | Confirm page-level composition interpretation |
-| Timeline order | Confirm oldest-to-newest presentation |
-| Status/category vocabulary | Must match actual backend-supported values |
-| Organization verification | Define a real process before showing a marker |
-| Participation semantics | Confirm interest vs request vs registration behavior |
-| Location provider/precision | Confirm technical source and privacy expectations |
-| Urdu launch scope | English first; decide separately before localization |
+| Typography, spacing, navigation, responsive gutters, and page families | Approved starting baseline in ?4; not visually validated until checked against implemented screens. |
+| Page-specific layouts | Must be validated on actual report, activity, form, and operations screens. Do not claim visual validation before inspection. |
+| Icon library | Deferred; select when an implemented screen has a concrete need for icons. |
+| Dark mode | Deferred; do not implement without a separate design approval. |
+| Urdu/RTL | Deferred; requires a complete RTL design and real-content prototype. |
+| 60/30/10 interpretation | Approved as composition guidance, not a literal per-viewport quota. |
+| Report timeline | Oldest-to-newest, with current status clearly highlighted; show only recorded events. |
+| Status/category vocabulary | Must match the PRD and backend-supported values. |
+| Organization verification marker | Show only when a real platform-admin verification decision is recorded; distinguish verified facts from organization-provided claims. |
+| Participation language | ?Apply? is a request; approval means accepted to participate, not attendance or a reservation before approval. |
+| Location provider/precision | Decide when map/location integration is scheduled; retain text entry and describe precision honestly. |
+| Logo minimum size and clear space | Obtain original asset guidance or approve measured values before enforcing numeric constraints. |
 
-**Rule:** If an implementation decision is not covered here, use the simplest accessible option that fits the task, or ask for approval. Do not invent a new brand or product rule.
+If an implementation decision is not covered here, use the simplest accessible option that fits the task. Ask when it changes product behavior, identity, privacy, or an approved design rule. Do not invent a new brand or product rule.
