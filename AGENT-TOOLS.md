@@ -42,7 +42,7 @@ These local availability details are not guaranteed on a clean clone. `skills-lo
 
 ## Generated code map
 
-`graphify-out/GRAPH_REPORT.md`, `graph.json`, and `graph.html` were generated from the current code with the installed CLI. The run used `--code-only` and `--no-label`: it did not index product documents, CSS, or images and uses placeholder community names. Use the report for a quick overview, then query `graph.json` with `graphify explain`, `path`, `query`, or `affected` for code relationships. Refresh after code changes with `graphify update .` and `graphify cluster-only . --no-label`. Treat the graph as a navigation aid, not as a reason to restructure code.
+The installed `graphify` CLI writes local code-map outputs to the ignored `graphify-out/` directory. The GSD graphify helper writes its graph, HTML view, and report to `.planning/graphs/`; that generated directory is also ignored. These code maps are navigation aids, not product or architecture sources. Use them to explore code relationships, then verify findings in source. Refresh CLI output after code changes with `graphify update .`; use `graphify cluster-only . --no-label` when a report refresh without model-based community labels is needed.
 
 ## Referenced resources
 

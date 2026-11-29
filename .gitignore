@@ -25,7 +25,9 @@
 node_modules/
 dist/
 coverage/
+*.tsbuildinfo
 /graphify-out/
+/.planning/graphs/
 .env
 .env.*
 !.env.example
