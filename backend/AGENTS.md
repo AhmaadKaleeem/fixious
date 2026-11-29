@@ -1,5 +1,7 @@
 # AGENTS.md
 
+For shared Fixious backend expectations, read [`../docs/engineering/backend.md`](../docs/engineering/backend.md). The root [`../AGENTS.md`](../AGENTS.md) selects the product, data, security, design, and verification documents relevant to a task.
+
 ## NestJS
 
 This app's version of NestJS is likely newer than what you know. https://docs.nestjs.com/llms.txt indexes its documentation, with a markdown page per chapter.
@@ -29,11 +31,6 @@ In this project, `src/main.ts` creates the app and listens on `PORT` (3000 by de
 
 When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
 
-## Production data: NestJS Observe
+## Production telemetry
 
-This app's production telemetry - traces, errors, logs and metrics - goes to [NestJS Observe](https://observe.nestjs.com). Until `ObserveModule` is registered in `src/app.module.ts`, nothing is sent: `npx @nestjs/observe link` sets it up in one step - it installs `@nestjs/observe`, wires it into the app, and writes the key pair (`OBSERVE_APP_KEY`, `OBSERVE_APP_SECRET`) to `.env`.
-
-When a task depends on how the app behaves in production - an error users hit, a slow endpoint, a failing job, whether a release made things worse - work from that data, not from the code alone:
-
-- The Observe MCP server answers those questions directly: errors with their traces and logs, slow operations, jobs, and what a release changed (`find_regressions`, `diff_release`). It is included on the Pro plan and above. In Claude Code: `claude mcp add observe --transport http https://observe-api.nestjs.com/mcp`, and the client opens a browser to approve. Other clients: https://www.observe.nestjs.com/documentation/mcp
-- Without it, the user can open the request or error in the Observe dashboard and click **Copy agent prompt**, which hands over that page's trace, stack and logs as text.
+No production telemetry provider is selected or configured in this repository. Do not install or configure one, send production data to a third party, or add credentials unless the task explicitly calls for it and the provider is approved. If telemetry is configured later, use the available traces/logs/metrics alongside code when investigating production behavior.

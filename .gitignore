@@ -10,6 +10,10 @@
 /.opencode/skills/
 /.opencode/commands/
 
+# Important Docs
+/docs/db.md
+/docs/Fixious_Product_Requirements_and_System_Design.docx
+
 # Downloaded plugin installations and caches
 /.agents/plugins/cache/
 /.codex/plugins/
@@ -22,6 +26,7 @@
 node_modules/
 dist/
 coverage/
+/graphify-out/
 .env
 .env.*
 !.env.example

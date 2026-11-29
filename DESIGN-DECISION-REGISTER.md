@@ -15,15 +15,15 @@ This register separates inherited decisions from recommendations. “Proposed”
 | Visual direction | Proposed | Civic editorial + public-service console; community directory treatment for activities | Yes |
 | English typeface | Proposed | IBM Plex Sans | Yes |
 | Urdu typeface | Future / needs clarification | Evaluate Noto Nastaliq Urdu or Gulzar during full RTL prototype | Yes, when localization begins |
-| Type scale | Proposed | Use scale in DESIGN.md §6.2 | Yes |
-| Spacing scale | Proposed | 4px base scale in DESIGN.md §7.1 | Yes |
-| Page gutters | Proposed | Responsive gutters in DESIGN.md §7.3 | Yes |
+| Type scale | Proposed | Use the scale in DESIGN.md §4 (proposed visual system) | Yes |
+| Spacing scale | Proposed | 4px base scale in DESIGN.md §4 (proposed visual system) | Yes |
+| Page gutters | Proposed | Responsive gutters in DESIGN.md §4 (proposed visual system) | Yes |
 | Content widths | Proposed | 1120px public reading, 1280px operational workspace | Yes |
 | Navigation model | Proposed | Top navigation for public pages; sidebar only for complex workspaces | Yes |
 | Component radii | Proposed | 4/6/8/12px according to component purpose | Yes |
 | Iconography | Proposed | One outline icon family, consistent 1.75–2px stroke | Yes |
 | Motion | Proposed | Short, functional transitions; reduced-motion support | Yes |
-| Responsive breakpoints | Proposed | Ranges specified in DESIGN.md §13 | Yes |
+| Responsive breakpoints | Proposed | Validate ranges in DESIGN.md §4 against real layouts | Yes |
 | Dark mode | Needs clarification | Do not implement until separately designed and approved | Yes |
 | 60/30/10 scope | Needs clarification | Interpret as page composition guidance, not literal pixel quota; preserve Mist task surfaces | Yes |
 | Section alternation on task pages | Needs clarification | Clarify how alternating dark/light sections apply to signed-in forms and report workflows | Yes |

@@ -1,39 +1,40 @@
 # Fixious
 
 <p align="center">
-  <img src="Assets/fixious-logo-primary.png" alt="Fixious" width="420">
+  <img src="assets/fixious-logo-primary.png" alt="Fixious" width="420">
 </p>
 
 **Community coordination and civic issue management.**
 
-Fixious is an early-stage project exploring how citizens, housing societies,
-NGOs, community organizations, and relevant government departments can
-coordinate around local concerns and community initiatives. Its scope and
-workflows are still being defined.
+Fixious connects citizens, organizations and responsible departments through
+civic reporting and community participation workflows. Its current product
+scope and delivery requirements are defined in the PRD.
 
-The current requirements draft is in [docs/PRD.md](docs/PRD.md).
+The current product requirements are in [docs/PRD.md](docs/PRD.md).
 
 ## Technology stack
 
 | Area | Choice |
 |---|---|
-| Frontend | React |
-| Backend | Node.js with NestJS |
+| Frontend | React (Vite starter) |
+| Backend | Node.js with NestJS and TypeScript |
 | Database | PostgreSQL |
 | ORM | TypeORM |
 | API | REST |
 | Authentication | JWT |
 | Authorization | Role-based access control (RBAC) |
 
-The React scaffold currently uses Vite for its development server and build.
-The PRD specifies React and leaves this tooling choice open. Database, ORM,
-authentication, and authorization integrations remain to be implemented.
+The frontend currently uses React with Vite and JSX. The backend is a NestJS
+TypeScript starter. PostgreSQL, TypeORM, authentication, authorization, and the
+Fixious workflows are specified but not yet implemented.
 
 ## Project layout
 
 - `frontend/` contains the React application starter.
 - `backend/` contains the NestJS API starter.
-- `docs/PRD.md` contains the requirements draft.
+- `docs/PRD.md` contains the current product requirements.
+- `DESIGN.md` records the brand and design contract; proposals still require approval.
+- `docs/engineering/` contains shared agent and engineering guidance.
 
 ## Clone the repository
 
@@ -58,5 +59,5 @@ npm install
 npm run start:dev
 ```
 
-Agent skill guidance will be added after the team decides how to use skills in
-this project.
+See [AGENT-TOOLS.md](AGENT-TOOLS.md) for installed skill and tool guidance and
+[AGENTS.md](AGENTS.md) for the shared agent instructions.

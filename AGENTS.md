@@ -1,0 +1,25 @@
+# Fixious agent instructions
+
+Fixious is a responsive civic reporting and community engagement platform for Islamabad and Rawalpindi. `docs/PRD.md` is the current product source of truth; the starter apps do not yet implement it.
+
+## Read for every task
+
+- [`docs/engineering/principles.md`](docs/engineering/principles.md) for shared engineering and agent principles.
+
+## Read when the task touches
+
+- Skill invocation or codebase mapping: [`AGENT-TOOLS.md`](AGENT-TOOLS.md) and, for the full local inventory, [`docs/agent-skills-inventory.md`](docs/agent-skills-inventory.md).
+- Product behavior and scope: [`docs/PRD.md`](docs/PRD.md). For API/system design, consult the local working specification if present; no separate API specification exists yet.
+- Source precedence and document ownership: [`docs/engineering/source-of-truth.md`](docs/engineering/source-of-truth.md).
+- Database or persistence: `docs/db.md`, if present. It is ignored by Git in this workspace; do not recreate or overwrite it. The working system-design specification is also local-only unless added to Git.
+- Backend code: [`backend/AGENTS.md`](backend/AGENTS.md) and [`docs/engineering/backend.md`](docs/engineering/backend.md).
+- Frontend or visual work: [`DESIGN.md`](DESIGN.md), [`DESIGN-DECISION-REGISTER.md`](DESIGN-DECISION-REGISTER.md), [`docs/design-audit.md`](docs/design-audit.md), [`docs/design-system-review.md`](docs/design-system-review.md), [`AGENT-COMPLIANCE-CHECKLIST.md`](AGENT-COMPLIANCE-CHECKLIST.md), and [`docs/engineering/frontend-ui.md`](docs/engineering/frontend-ui.md).
+- Security or data handling: [`docs/engineering/data-security.md`](docs/engineering/data-security.md).
+- Tests or verification: [`docs/engineering/testing-verification.md`](docs/engineering/testing-verification.md).
+
+## Working rules
+
+- Keep each change focused on the requested outcome. Preserve unrelated edits and report unrelated issues separately.
+- Treat confirmed requirements and locked design decisions as binding. Keep proposals and open decisions pending; ask before choosing when the choice changes product behavior or identity.
+- Do not add product behavior, schema, API contracts, dependencies, or skills unless the task calls for them.
+- Before finishing, check the relevant acceptance criteria, run only the verification appropriate to the task, and report commands and results accurately.

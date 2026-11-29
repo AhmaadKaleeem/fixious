@@ -1,786 +1,577 @@
-# Product Requirements Document (PRD)
-## Community Problem Reporting & Civic Engagement Platform
+# PRD.md
+# Fixious: Civic Reporting & Community Engagement Platform
 
-> **Status:** Draft, saved from the supplied PRD on 2026-11-27. The requirements below are retained as provided and have not been approved or reconciled with the existing design documents. In particular, `DESIGN.md` describes product scope as locked while this PRD is still in requirements definition. Resolve that difference before treating either document as final.
-
-**Project type:** University Full-Stack Development Project
-**Initial coverage:** Islamabad and Rawalpindi, Pakistan
-**Development timeline:** 15 days
-**MVP milestone:** Day 7
-**Full project milestone:** Day 15
-**Project status:** Requirements definition
+**Version:** 1.0  
+**Status:** Consolidated requirements specification  
+**Product:** Fixious  
+**Initial geography:** Islamabad and Rawalpindi, Pakistan  
+**Platform:** Responsive web application  
+**Full-stack delivery:** 15 days  
+**MVP target:** 7 days  
+**Separate AI project:** Approximately one month
 
 ---
 
-## 1. Product Overview
+## 1. Product overview
 
-The platform connects citizens, universities, NGOs, and government organizations through a centralized digital system.
+Fixious connects citizens, organizations and responsible departments through two core workflows:
 
-It has two primary purposes:
+1. **Civic reporting:** Citizens report community problems, follow their progress and communicate through report discussions.
+2. **Community engagement:** Verified organizations publish volunteer activities and citizens apply to participate.
 
-1. **Civic Problem Reporting:** Citizens report community problems, submit supporting information, and track their progress through the responsible organization.
-2. **Community Engagement:** NGOs and other eligible organizations publish community activities, recruit volunteers, and manage registrations.
+The platform supports NGOs, universities and government organizations. It provides a shared system for reporting, organizational accountability and community participation.
 
-Universities and government departments can also use the platform to receive and manage reports relevant to their responsibilities.
+Fixious must not imply that a report has been accepted, assigned, verified or resolved unless the underlying system records that event.
 
-The initial deployment will focus on Islamabad and Rawalpindi, with an architecture that can support additional cities in the future.
+## 2. Product objectives
 
-## 2. Problems We Are Solving
+- Make community problem reporting straightforward.
+- Allow citizens to track report progress and responsible organizations.
+- Give authorized departments a workspace to review and manage assigned reports.
+- Allow verified organizations to publish and manage volunteer activities.
+- Let citizens discover activities and apply to participate.
+- Provide administrators with organization verification, moderation and platform oversight.
+- Integrate a separately developed AI classification and prioritization component.
+- Maintain secure access, traceable changes and reliable notifications.
 
-### 2.1 Civic reporting problems
+## 3. Users and organizations
 
-- Citizens often do not know which department is responsible for an issue.
-- Reporting channels are fragmented.
-- Citizens lack visibility into the progress of submitted complaints.
-- Organizations lack a centralized way to manage and prioritize reports.
-- There is limited public visibility into recurring community problems and their resolution.
+### 3.1 User types
 
-### 2.2 Community engagement problems
+**Citizen**
+- Create and manage civic reports.
+- Browse public reports.
+- Comment and support public reports.
+- Track their own reports.
+- Browse volunteer activities.
+- Apply to activities and track application decisions.
 
-- Citizens struggle to discover genuine volunteering opportunities.
-- NGOs lack a centralized way to publish activities and manage registrations.
-- Volunteer coordination often happens through disconnected communication channels.
-- Organizations have limited tools to track participation and activity outcomes.
+**NGO representative/member**
+- Manage an organization's profile and membership where authorized.
+- Create and manage volunteer activities.
+- Review applications.
+- Approve or reject applicants.
+- Manage participants and attendance.
 
-## 3. Target Users and Roles
+**University student**
+- Use a verified institutional affiliation.
+- Submit university-specific reports.
+- Follow university report progress.
+- Participate in public community activities.
 
-One person must be able to use a single account with multiple roles. We must not create separate accounts for the same person simply because they participate in different parts of the platform.
+**Department staff**
+- Access reports assigned to their authorized department.
+- Review report details and media.
+- Update progress and status.
+- Add notes and optional resolution evidence.
 
-### 3.1 Citizen
+**Organization administrator**
+- Manage organization information, departments and memberships within their permissions.
+- Manage authorized organization activities.
 
-- Register and log in.
-- Submit civic reports.
-- Track submitted reports.
-- Discover public reports.
-- Support and comment on public reports.
-- Choose anonymity for public reports.
-- Register for volunteer activities.
-- Manage their activity registrations.
+**Platform administrator**
+- Manage users and platform roles.
+- Review organization applications.
+- Verify or reject organizations.
+- Review and route civic reports.
+- Confirm AI suggestions.
+- Manage categories and platform-level settings.
+- Access platform analytics and audit information.
 
-### 3.2 Organization Member
+A single user account may have multiple roles and organization memberships. Do not create duplicate accounts for the same person.
 
-A user can belong to one or more organizations.
-
-Examples:
-- NGO representative.
-- University department staff.
-- Government department staff.
-- Organization administrator.
-
-Their permissions depend on their organization membership and assigned role.
-
-### 3.3 Organization Administrator
-
-- Manage organization profile and members.
-- Manage internal departments or units.
-- Publish and manage activities if the organization is eligible.
-- Manage relevant reports and operational workflows.
-
-### 3.4 Platform Administrator
-
-- Manage users and permissions.
-- Review and verify organizations.
-- Manage departments and organization structures.
-- Review and assign civic reports.
-- Moderate inappropriate content.
-- Monitor platform activity.
-- Access administrative analytics.
-
-## 4. Organization Model
-
-The platform will use a shared organization model rather than building completely separate systems for NGOs, universities, and government departments.
-
-An organization has a type:
+### 3.2 Organization types
 
 - NGO
 - University
 - Government
 
-Organizations can have internal departments or units.
+An organization may contain multiple departments or units.
 
 Examples:
+- University: Administration, Maintenance, Transport, IT.
+- Government organization: relevant municipal or public-service departments.
 
-**Air University**
-- Administration
-- IT Department
-- Maintenance
-- Transport
+Organization capabilities depend on type and verified permissions. Do not assume every organization can publish volunteer activities.
 
-**NGO**
-- Volunteer Coordination
-- Operations
-- Community Programs
+---
 
-**Government Organization**
-- Relevant operational departments and units.
+## 4. Functional requirements
 
-Each organization can have members with different permissions.
+### FR-01: Authentication and accounts
 
-Not every organization type needs identical functionality. For example, NGO representatives can publish volunteer activities, while university departments primarily manage university-related reports.
+- Users can register and sign in.
+- Passwords must be securely hashed.
+- Authentication uses JWT.
+- Protected backend endpoints enforce authorization.
+- Users can maintain one account with multiple memberships.
+- Account status must be enforced.
+- Email verification must be supported.
+- University affiliation requires institutional email verification or an approved equivalent process.
 
-## 5. Functional Requirements
+### FR-02: Organization registration and verification
 
-### 5.1 Authentication and access management
+- Organizations can apply to join the platform.
+- Platform administrators can review applications.
+- Administrators can approve, reject or request additional information.
+- Approved organizations receive an operational organization record.
+- Organizations can contain departments and members.
+- Organization-specific roles are enforced through memberships.
+- Only verified organizations can use restricted organization capabilities.
 
-- Registration and login.
-- Secure password hashing.
-- JWT-based authentication.
-- Role-based authorization.
-- Organization memberships.
-- Protected frontend routes.
-- Backend authorization guards.
-- Password recovery.
-- One user can have multiple roles and organization memberships.
+### FR-03: Civic report creation
 
-### 5.2 University verification
-
-Students must verify their institutional educational email before submitting university-specific reports.
-
-Requirements:
-- Institutional email verification.
-- University association for verified users.
-- University-specific reporting permissions.
-- University departments can manage reports within their responsibilities.
-
-Public community reporting remains available to ordinary registered citizens.
-
-### 5.3 Civic problem reporting
-
-A citizen can create a report containing:
-
+Citizens can submit a report containing:
 - Title.
 - Description.
 - Category.
-- Issue location.
-- Report context or scope.
-- Supporting images.
-- Submission timestamp.
-- Visibility preference.
+- Location.
+- Optional geographic coordinates.
+- Optional images.
+- Report context: public community or university.
+- Visibility: public or private.
+- Public anonymity preference.
 
-Potential categories include:
+The platform supports community problems such as:
 - Roads and infrastructure.
-- Water and sanitation.
-- Waste management.
+- Garbage and sanitation.
+- Water and electricity.
 - Streetlights.
 - Traffic and public safety.
 - Education and university facilities.
 - Healthcare and community welfare.
-- Other community issues.
+- Environmental problems.
 
-A report must distinguish between:
+The category list must be configurable.
 
-- **Category:** What is the problem?
-- **Context:** Where or within what organization does it occur?
+### FR-04: Report visibility and privacy
 
-For example, a broken classroom facility is still a civic report, but its context is a university and its responsible organization may be the university maintenance department.
+- Public reports can be discovered by other users.
+- Private reports are restricted to the reporter, platform administrators and authorized responsible staff.
+- Anonymous public reports hide the reporter's identity from public users.
+- Anonymity does not hide identity from authorized administrators.
+- Personal contact details are never exposed through public APIs.
+- University reports are associated with the relevant university context.
+- University report access follows university membership and authorization rules.
 
-### 5.4 Report visibility and privacy
+### FR-05: Report lifecycle and tracking
 
-Citizens can select public or private visibility.
+Supported report statuses:
 
-**Public reports:**
-- Visible to the public.
-- Can receive comments.
-- Can receive support/upvotes.
-- Display report progress.
-- Reporting citizen chooses whether to display their platform name or remain anonymous.
+`SUBMITTED → UNDER_REVIEW → ASSIGNED → IN_PROGRESS → RESOLVED`
 
-**Private reports:**
-- Visible to the reporter.
-- Visible to platform administrators.
-- Visible to authorized staff of the responsible organization.
+Additional states:
+- `REJECTED`
+- `REOPENED`
+- `WITHDRAWN`
 
-Personal information such as email addresses and phone numbers must never appear on public report pages.
+Requirements:
+- Citizens can view their report's current status.
+- Report details expose a chronological status history.
+- Authorized staff can update assigned reports.
+- Resolution requires a note.
+- Resolution evidence images are optional.
+- Citizens can withdraw their own reports under permitted conditions.
+- Reopening follows authorized transition rules.
+- Every status change records its actor, timestamp and optional note.
+- Assignment history is preserved.
 
-Private report access must be enforced by backend authorization, not merely by hiding frontend components.
+### FR-06: Report review and assignment
 
-### 5.5 Report assignment
+- Platform administrators can review submitted reports.
+- Administrators can confirm the category and responsible department.
+- AI suggestions are advisory, not authoritative.
+- Reports can be assigned to a responsible department.
+- Reports can be assigned to an individual staff member.
+- Reassignment preserves previous assignment history.
+- Department staff can only access reports within their authorized responsibilities.
 
-The assignment process:
+### FR-07: Report discussion and support
 
-1. AI suggests the appropriate category and responsible department.
-2. If AI is unavailable or cannot provide a reliable suggestion, category-based routing is used.
-3. The administrator reviews and confirms the assignment.
-4. The responsible department receives the report.
+- Users can comment on eligible public reports.
+- Users can support/upvote public reports.
+- A user can support a report only once at a time.
+- Private report discussions follow private report access rules.
+- Report owners and authorized administrators retain appropriate moderation capabilities.
 
-AI suggestions must not independently authorize final department assignment.
+### FR-08: Image upload and processing
 
-The system should record assignment history, including who made or changed an assignment.
+- Citizens can attach images to reports.
+- Images are stored outside the relational database.
+- The database stores file metadata and storage references.
+- Original images remain private.
+- Public images use watermarked derivatives.
+- Image processing can happen asynchronously.
+- Failed image processing must not corrupt an already saved report.
+- Users can retry failed media uploads or processing where supported.
 
-### 5.6 Report lifecycle
+### FR-09: Organization activities
 
-Proposed statuses:
-
-1. Submitted
-2. Under Review
-3. Assigned
-4. In Progress
-5. Resolved
-6. Rejected
-7. Reopened
-8. Withdrawn
-
-A citizen may withdraw their own report. A withdrawal note is optional.
-
-An administrator or authorized staff member resolving a report must provide a resolution note. Resolution images or other evidence are optional.
-
-The system must preserve status history and relevant actions.
-
-### 5.7 Public report interaction
-
-- Comment on public reports.
-- Support/upvote public reports.
-- View report progress.
-- View permitted resolution details.
-- Reopen reports where appropriate.
-
-Users must not be able to manipulate another person's report or bypass report permissions.
-
-### 5.8 NGO and organization registration
-
-Organizations can enter the platform through two routes:
-
-1. An organization submits an application.
-2. A platform administrator creates an organization profile on its behalf.
-
-In both cases, verification is required before operational features are enabled.
-
-The platform administrator can approve or reject applications.
-
-### 5.9 Volunteer activities
-
-Eligible organizations, particularly NGOs, can publish community activities.
-
-Examples:
-- Blood donation campaigns.
-- Cleanliness drives.
-- Tree plantation.
-- Food distribution.
-- Educational volunteering.
-- Disaster relief.
-- Community welfare activities.
+Verified organizations with appropriate permissions can:
+- Create activities.
+- Edit activities.
+- Publish activities.
+- Cancel activities.
+- View applications.
+- Approve or reject applicants.
+- Manage participants.
+- Record attendance and activity outcomes.
 
 Activity information includes:
-
-- Title.
-- Description.
+- Title and description.
 - Category.
 - Date and time.
-- Location.
-- Volunteer capacity.
+- Location and optional coordinates.
 - Registration deadline.
-- Organization details.
+- Target volunteer count.
+- Additional volunteer allowance.
 
-Citizens can:
-- Browse activities.
-- View activity details.
-- Register.
-- Withdraw registrations where permitted.
-- View registration status.
+Activity categories include blood donation, environmental work, community assistance, education and other community initiatives.
 
-NGOs can:
-- Approve or reject registrations.
-- View participants.
-- Manage activity details.
-- Cancel or update activities.
-- Record attendance and participation outcomes.
+Blood donation camps are listings and coordination activities only. Fixious does not determine medical eligibility or provide medical clearance.
 
-Registration capacity and duplicate registrations must be enforced on the backend and database level.
+### FR-10: Volunteer registration
 
-### 5.10 Department dashboards
+- Citizens can browse published activities.
+- Citizens can submit an application immediately.
+- NGO/organization representatives approve or reject applications.
+- Applications are not automatically confirmed.
+- Citizens can see their application status.
+- Citizens can withdraw where permitted.
+- Authorized organizations can manage attendance.
 
-Department staff need a dashboard that allows them to:
+Registration statuses:
 
-- View assigned reports.
-- Review descriptions and images.
-- View issue locations.
-- Update report statuses.
-- Assign reports to authorized staff.
-- Record progress notes.
-- Record resolution notes.
-- Attach optional resolution evidence.
-- Filter reports by category, priority, status, and date.
+`PENDING`, `APPROVED`, `REJECTED`, `WITHDRAWN`.
 
-The dashboard must only expose reports the staff member is authorized to access.
+Capacity rules:
+- Maximum = target volunteers + additional allowance.
+- Pending and approved applications consume capacity.
+- Rejected and withdrawn applications release capacity.
+- Approval does not consume a second slot.
+- Registration and capacity enforcement happen transactionally.
+- Duplicate active applications are prevented at database level.
 
-### 5.11 Notifications
+No temporary multi-minute capacity holds are required.
 
-Initial notification channels:
+### FR-11: Notifications
 
+Initial channels:
 - In-app notifications.
 - Email notifications.
 
-Relevant events include:
+Relevant events:
 - Report submission.
 - Report assignment.
-- Status changes.
-- Comments and relevant report interactions.
-- Volunteer registration decisions.
-- Activity changes or cancellations.
+- Report status change.
+- Report comment.
+- Organization application decision.
+- Volunteer application decision.
+- Activity changes or cancellation.
 - Upcoming activity reminders.
 
-Read/unread notification state should be supported.
+Notification delivery failures must not invalidate the underlying business operation. Email delivery must support retries.
 
-Real-time updates and browser push notifications are additional enhancements, not prerequisites for the first MVP unless explicitly required by the final assessment.
+### FR-12: Dashboards and analytics
 
-### 5.12 Search and discovery
+**Citizen dashboard**
+- Own reports.
+- Report status and history.
+- Volunteer applications.
+- Relevant notifications.
 
-The platform should support:
+**Organization dashboard**
+- Organization details.
+- Activities.
+- Applications and participants.
+- Attendance and activity management.
 
-- Search for reports.
-- Filter reports by category, status, location, and date.
-- Discover public reports.
-- Search and filter volunteer activities.
-- Pagination.
-- Sorting.
+**Department dashboard**
+- Assigned reports.
+- Report details and images.
+- Status and progress updates.
+- Filters and search.
+- Assignment information.
 
-### 5.13 Analytics and reporting
+**Platform administration dashboard**
+- Users and organizations.
+- Organization verification.
+- Report review and assignment.
+- Activity and report oversight.
+- Basic platform metrics.
 
-Administrative and organization dashboards should display meaningful database-backed metrics.
+Analytics must use actual persisted data. Do not fabricate statistics.
 
-Examples:
-- Total reports.
-- Pending and resolved reports.
-- Reports by category.
-- Reports by organization or department.
-- Average resolution time.
-- High-priority reports.
-- Total volunteer activities.
-- Activity registrations.
-- Participation statistics.
+### FR-13: Search and filtering
 
-Analytics must use actual stored data rather than hardcoded demonstration figures.
+Support relevant search, filters, sorting and pagination for:
+- Public reports.
+- User reports.
+- Department reports.
+- Activities.
+- Organization records.
+- Volunteer applications.
 
-### 5.14 Informational chatbot
+Filters should include appropriate combinations of category, status, organization, department, date and location.
 
-A small informational chatbot will help users understand:
+### FR-14: Geolocation and maps
 
-- What the platform does.
-- How to submit a report.
-- How report privacy works.
-- How to register an organization.
-- How to publish an activity.
-- How to join volunteer activities.
-- What report statuses mean.
+- Reports and activities can store geographic coordinates.
+- Location can be entered or selected by the user.
+- Map views can display relevant reports and activities.
+- Private report coordinates must not be exposed to unauthorized users.
+- Geographic queries should be designed around actual product requirements, not speculative geospatial infrastructure.
 
-It is an informational assistant, not a general-purpose chatbot. It will not initially perform transactions or access private report data.
+### FR-15: AI classification and prioritization
 
-### 5.15 File and image handling
+AI is a separate but integrated project, with approximately one month allocated.
 
-- Support image uploads for reports.
-- Validate file type and size.
-- Store original images privately.
-- Generate a watermarked public derivative where applicable.
-- Do not expose private original files through public URLs.
-- Avoid exposing sensitive image metadata where possible.
+The full-stack platform must provide a stable integration boundary.
 
-The watermark text should use the final platform identity once confirmed.
+AI capabilities:
+- Suggest report category.
+- Suggest responsible department.
+- Estimate severity.
+- Estimate urgency/priority.
+- Return confidence and an explanation where supported.
 
----
+AI requirements:
+- Build and evaluate an owned trained model, not merely a generic API-key integration.
+- Initial approach is text-first.
+- Use public datasets and self-annotated data where appropriate.
+- Image-based AI can be a later extension.
+- Use available free compute or permitted local GPU resources.
+- Record model version and classification results.
+- Provide fallback behavior if the model is unavailable.
+- Allow authorized human review and correction.
+- AI must not automatically perform privileged administrative actions.
 
-## 6. Privacy, Security, and Reliability
+The full-stack application must save a report even if AI is unavailable. Classification can run asynchronously.
 
-The platform must implement:
+### FR-16: Audit and operational reliability
 
-- Password hashing.
-- JWT authentication.
-- Backend role and permission checks.
-- Input validation.
-- Protected routes and endpoints.
-- Organization membership checks.
-- Private report access control.
-- Secure file validation.
-- Audit/activity records.
-- Consistent error responses.
-- Database constraints.
-- Transactional handling where multiple related records must change together.
-
-Important edge cases:
-
-- A user cannot register twice for the same activity.
-- Two users cannot consume the final activity seat simultaneously.
-- Unauthorized staff cannot view another department's private reports.
-- A public report must not expose private account information.
-- An organization cannot publish activities before verification.
-- An administrator's report closure requires a resolution note.
-- A citizen's withdrawal does not count as an organizational resolution.
-- AI failure must not prevent report submission or administrative routing.
-
----
-
-## 7. Seven-Day MVP Scope
-
-**Goal:** Deliver a working, demonstrable product with both civic reporting and volunteer engagement.
-
-The MVP is not a collection of disconnected screens. It must support complete end-to-end user journeys.
-
-### MVP Journey A: Civic reporting
-
-1. Citizen registers and logs in.
-2. Citizen submits a report with basic information and optional image.
-3. Report is stored in PostgreSQL.
-4. The platform applies a basic category-based assignment suggestion.
-5. Administrator reviews and assigns the report.
-6. Department staff views the assigned report.
-7. Staff updates the report status.
-8. Citizen views the updated status.
-
-### MVP Journey B: Volunteer engagement
-
-1. Organization is created and verified by an administrator.
-2. Authorized NGO representative logs in.
-3. NGO publishes a volunteer activity.
-4. Citizen discovers the activity.
-5. Citizen registers.
-6. NGO representative views and approves or rejects the registration.
-
-### MVP Journey C: Administration
-
-1. Administrator logs in.
-2. Administrator manages users and organizations.
-3. Administrator verifies organizations.
-4. Administrator reviews and assigns reports.
-5. Administrator can view basic platform statistics.
-
-### Day-by-day MVP plan
-
-| Day | Deliverable |
-|---|---|
-| Day 1 | Finalize core screens, database model, project structure, API contracts and development setup |
-| Day 2 | Authentication, JWT, user roles, organization memberships and protected routes |
-| Day 3 | Civic report creation, database persistence, report listing and details |
-| Day 4 | Admin review, department assignment, department dashboard and status updates |
-| Day 5 | Organization verification, NGO activity creation and activity discovery |
-| Day 6 | Volunteer registration and approval, basic notifications and frontend integration |
-| Day 7 | End-to-end testing, authorization checks, bug fixing, deployment and MVP demonstration |
-
-### MVP exclusions
-
-The following should not block the Day 7 milestone:
-
-- AI model training.
-- Advanced AI classification.
-- Advanced analytics.
-- Complex real-time updates.
-- Browser push notifications.
-- Informational chatbot.
-- Advanced map visualization.
-- Advanced moderation.
-- Complex reporting exports.
-- Encrypted chat.
-- Blockchain.
-
-The MVP can use category-based assignment as a working fallback while keeping a clean integration boundary for the separate AI project.
+- Record important administrative and security-sensitive actions.
+- Preserve report status and assignment histories.
+- Use database transactions for related business writes.
+- Use an outbox pattern where reliable asynchronous event processing is required.
+- Keep external provider calls outside database transactions.
+- Handle failures without losing core business records.
 
 ---
 
-## 8. Fifteen-Day Full Project Scope
-
-**Goal:** Expand the working MVP into a complete, polished university project with meaningful advanced features.
-
-The first seven days establish the core platform. The next eight days improve completeness, security, user experience, and demonstration quality.
-
-### Days 8–9: Complete civic reporting
-
-- Public and private visibility.
-- Anonymous public reporting option.
-- Comments and support/upvotes.
-- Report reopening and withdrawal.
-- Assignment history.
-- Resolution notes and optional evidence.
-- Search, filtering, pagination, and sorting.
-- Image validation and watermarked public derivatives.
-
-### Days 10–11: Organization and volunteer management
-
-- Organization applications.
-- Administrator-created organizations.
-- Organization verification workflow.
-- Internal department/unit management.
-- Organization membership management.
-- Activity editing, cancellation, and updates.
-- Registration withdrawal.
-- Capacity enforcement.
-- Participant management.
-- Attendance and participation records.
-
-### Days 12–13: Advanced platform features
-
-- In-app notification centre.
-- Email notifications.
-- Notification preferences.
-- Activity reminders.
-- Dashboard analytics and charts.
-- Department performance statistics.
-- Audit logs.
-- Informational chatbot.
-- Location and map integration, subject to final provider selection.
-
-### Day 14: Security and integration
-
-- Review every role and permission.
-- Test public/private report access.
-- Test organization boundaries.
-- Test concurrent activity registrations.
-- Test invalid and oversized uploads.
-- Test AI integration boundary and fallback behavior.
-- Test notification failures.
-- Test database transactions and error handling.
-
-### Day 15: Final quality and delivery
-
-- End-to-end testing.
-- Fix critical and high-priority bugs.
-- Responsive UI improvements.
-- Improve loading, empty, and error states.
-- Verify deployment.
-- Prepare sample demonstration data.
-- Prepare API documentation.
-- Prepare architecture and project documentation.
-- Rehearse complete demonstration journeys.
-
----
-
-## 9. Technology Constraints
-
-These technologies are fixed by the university's technical requirements.
-
-### Frontend
-
-- React.js.
-- React Hooks.
-- Context API or Redux.
-- React Router.
-- Component-based architecture.
-- Controlled forms.
-- Client-side validation.
-- Responsive layouts.
-- Dashboard charts.
-- REST API integration.
-
-### Backend
-
-- NestJS.
-- Modular architecture.
-- Controllers.
-- Services.
-- Dependency injection.
-- DTOs.
-- ValidationPipe.
-- Middleware.
-- Guards.
-- REST APIs.
-- Centralized error handling.
-
-### Database
-
-- PostgreSQL.
-- TypeORM.
-- Relational data model.
-- At least six meaningful entities.
-- Proper primary and foreign keys.
-- Constraints and relationships.
-- Normalization.
-- Complex queries.
-- Transactions where appropriate.
+## 5. Non-functional requirements
 
 ### Security
-
 - JWT authentication.
-- Secure password hashing.
-- Role-based authorization.
-- Protected frontend routes.
-- Backend guards.
-- Input validation.
-- Audit/activity records.
+- Password hashing.
+- Backend-enforced RBAC.
+- DTO validation and server-side validation.
+- Protected routes and endpoints.
+- Private report access controls.
+- Secure file access.
+- No sensitive personal data in public responses.
+- Audit sensitive administrative operations.
 
-### Advanced feature requirements
+### Reliability
+- Core report submission must not depend on email or AI availability.
+- Registration capacity must remain correct under concurrent requests.
+- Database transactions must protect multi-write operations.
+- Asynchronous jobs must support retries and failure tracking.
 
-The project should demonstrate at least four to five advanced features from the university's list. Our planned implementation includes:
+### Performance
+- Paginate potentially large lists.
+- Index frequently filtered and joined fields.
+- Avoid unnecessary database queries.
+- Keep transactions short.
+- Optimize only after measuring actual bottlenecks.
 
-1. File/image upload.
-2. Email and in-app notifications.
-3. Search and advanced filtering.
-4. Pagination and sorting.
-5. Charts and analytics.
-6. Geolocation/maps.
-7. External API integration.
-8. Background processing where justified.
-9. Activity/audit logs.
+### Usability and accessibility
+- Desktop-first responsive web application.
+- English initially.
+- Architecture should not prevent future Urdu and RTL support.
+- Clear report status and history.
+- Clear application and registration states.
+- Usable forms, validation and error messages.
 
----
-
-## 10. AI Project Integration Boundary
-
-The AI component is a separate but related project with an estimated development period of approximately one month.
-
-The full-stack project must be designed so that AI functionality can be integrated without rewriting the reporting workflow.
-
-Potential AI responsibilities:
-- Report category classification.
-- Suggested responsible department.
-- Severity or priority recommendation.
-- Confidence score.
-- Explanation of the suggestion.
-
-The full-stack application remains responsible for:
-- Saving reports.
-- Validating input.
-- Applying permissions.
-- Handling AI failure.
-- Applying fallback routing.
-- Allowing administrator review and confirmation.
-
-The AI model and its training approach will be specified in a separate AI project document.
-
-For the full-stack milestone, the integration interface and category-based fallback must work even if the trained model is not yet ready.
+### Maintainability
+- Modular monolith.
+- Feature-oriented modules.
+- Layered internal responsibilities.
+- Explicit module contracts.
+- TypeORM migrations.
+- Automated tests for critical business rules.
 
 ---
 
-## 11. Data Model: Initial Entity Candidates
+## 6. Technology constraints
 
-The following is an initial domain model, not the final database schema.
+These are project requirements, not open technology choices.
 
-| Entity | Purpose |
+| Area | Technology |
 |---|---|
-| User | Individual account |
-| Role | Platform-level role definitions |
-| UserRole | Multiple roles per user |
-| Organization | NGO, university, or government body |
-| OrganizationMembership | User's role within an organization |
-| Department | Internal organization unit |
-| CivicReport | Reported community problem |
-| ReportImage | Report image metadata and storage references |
-| ReportAssignment | Assignment and reassignment history |
-| ReportStatusHistory | Report lifecycle history |
-| ReportComment | Comments on reports |
-| ReportSupport | User support/upvotes |
-| Activity | Published volunteer activity |
-| ActivityRegistration | Volunteer registration and decision |
-| Notification | In-app notification records |
-| AuditLog | Important administrative and operational actions |
+| Frontend | React |
+| Backend | NestJS |
+| Language | TypeScript |
+| Database | PostgreSQL |
+| ORM | TypeORM |
+| Authentication | JWT |
+| API | REST |
+| Backend validation | DTOs and ValidationPipe |
+| Authorization | Guards and role/membership checks |
+| AI | Separately developed trained model with backend integration |
 
-Additional entities may be introduced for verification, categories, email preferences, or attendance if justified during database design.
-
-We should not create entities merely to increase the entity count. Every entity must represent a meaningful domain concept.
+Use the required stack. Do not replace it with an unrelated framework.
 
 ---
 
-## 12. Important Product Rules
+## 7. Delivery scope
 
-1. One person has one account and can hold multiple roles.
-2. University-specific reporting requires institutional email verification.
-3. Public and private reports follow separate access rules.
-4. Public report anonymity is the citizen's choice.
-5. AI suggests; an administrator confirms report assignment.
-6. Category-based routing is the fallback when AI is unavailable.
-7. Organizations must be verified before operational access.
-8. NGO representatives manage their own activities and registrations.
-9. Department staff only access authorized reports.
-10. Administrative resolution requires a note.
-11. Resolution evidence is optional.
-12. Citizen withdrawal is different from organizational resolution.
-13. Activity capacity must be enforced by the backend.
-14. Public pages must never expose private account information.
-15. Analytics must reflect actual stored records.
-16. AI failure must not break the core reporting workflow.
+### 7.1 Seven-day MVP
 
----
+The MVP must demonstrate complete end-to-end journeys, not disconnected screens.
 
-## 13. Out of Scope for the Initial Release
+**Journey A: Civic reporting**
+1. Citizen registers and signs in.
+2. Citizen submits a report.
+3. Report is persisted and visible to authorized reviewers.
+4. Administrator reviews and assigns it.
+5. Department staff updates its status.
+6. Citizen tracks the result.
 
-The following are deliberately excluded from the 15-day target unless time and project requirements justify them:
+**Journey B: Volunteer activity**
+1. Administrator verifies an organization.
+2. Authorized organization representative creates an activity.
+3. Citizen discovers the activity.
+4. Citizen submits an application.
+5. Organization representative approves or rejects it.
+6. Citizen sees the decision.
 
-- Encrypted private chat.
-- Blockchain.
-- Native Android or iOS applications.
-- Microservices.
-- Complex distributed infrastructure.
-- Advanced AI agents.
-- Automated government-system integrations.
-- Advanced city-wide predictive analytics.
-- Complex map-based heatmaps.
+**MVP platform capabilities**
+- Authentication and RBAC.
+- Users and organization memberships.
+- Organization verification.
+- Basic department structure.
+- Report creation and listing.
+- Report assignment and status updates.
+- Activity creation and discovery.
+- Registration and approval.
+- Basic dashboards.
+- Essential validation and error handling.
+- End-to-end tests and deployment.
 
-These may be future extensions, not reasons to compromise the core platform.
+### 7.2 Complete 15-day full-stack scope
 
----
+Days 8–15 extend the MVP with:
 
-## 14. Success Criteria
-
-### Day 7: MVP acceptance
-
-- A citizen can register and submit a report.
-- An administrator can review and assign it.
-- Department staff can update its status.
-- A citizen can track the report.
-- An administrator can verify an organization.
-- An NGO representative can publish an activity.
-- A citizen can register for an activity.
-- An NGO representative can manage the registration.
-- Core authorization rules work.
-
-### Day 15: Full project acceptance
-
-Everything in the MVP must continue working, with these additional capabilities:
-
-- Public/private report controls.
-- Citizen-controlled anonymity.
-- Public comments and support.
+- Public/private report visibility.
+- Anonymous reporting.
+- Report comments and support.
 - Report reopening and withdrawal.
-- Assignment and status histories.
-- Resolution notes and optional evidence.
-- Organization and department management.
-- Complete volunteer registration management.
-- Search, filtering, pagination, and sorting.
-- Notifications and email.
-- Meaningful analytics.
-- File upload and privacy-aware image handling.
-- Informational chatbot.
-- Responsive frontend.
-- Tested permissions and error handling.
-- Deployment and project documentation.
+- Full assignment and status histories.
+- Image upload and watermarked public derivatives.
+- Geographic coordinates and map integration.
+- Advanced report and activity filters.
+- Activity editing and cancellation.
+- Capacity enforcement and registration withdrawal.
+- Attendance management.
+- In-app and email notifications.
+- Basic analytics.
+- Audit records.
+- Outbox and background processing.
+- AI classification integration boundary and fallback.
+- Security and concurrency testing.
+- Responsive polish, documentation and final deployment.
+
+The AI model training and evaluation project has a separate approximately one-month timeline. The 15-day full-stack deadline does not mean the complete AI research project must be finished within those same 15 days.
 
 ---
 
-## 15. Working Principles and Development Strategy
+## 8. Explicit exclusions and deferrals
 
-The project should be developed around complete user journeys, not isolated features.
+Not part of the current 15-day delivery unless formally approved:
 
-Engineering principles:
+- Microservices.
+- Blockchain.
+- Encrypted private chat.
+- Native Android/iOS applications.
+- Advanced autonomous AI agents.
+- Predictive civic analytics.
+- Advanced duplicate-report detection.
+- Complex recommendation systems.
+- Full live integration with government internal systems.
+- Multi-city operational rollout beyond the initial geography.
+- Advanced heatmaps and geospatial analytics.
+- Medical eligibility decisions for blood donation.
+- Complex waitlists and temporary reservation holds.
 
-- Keep the architecture understandable.
-- Avoid unnecessary abstractions and overengineering.
-- Keep business rules in appropriate backend services.
-- Use database constraints for important invariants.
-- Separate external integrations from core business logic.
-- Validate data at API boundaries.
-- Enforce authorization on the backend.
-- Handle failures explicitly.
-- Use meaningful names and maintainable code.
-- Test important workflows and edge cases.
-- Do not add features simply to make the project look impressive.
-
-The 7-day MVP is the first delivery milestone, not a separate throwaway implementation. Its architecture and code should form the foundation of the 15-day full project.
+The architecture may remain extensible, but these features must not expand the current implementation scope.
 
 ---
 
-## 16. Decisions Still Requiring Technical Design
+## 9. Acceptance criteria
 
-The following are intentionally not finalized in this PRD:
+The project is complete when:
 
-- Exact database relationships and cardinalities.
-- Detailed permission matrix.
-- Exact report priority rules.
-- Exact department-routing rules.
-- Map/geolocation provider.
-- File storage provider.
-- Email delivery provider.
-- Notification delivery architecture.
-- AI service interface and model deployment.
-- Frontend state management choice.
-- Deployment infrastructure.
-- Exact UI design system and component library.
+### Reporting
+- A citizen can submit and track a report.
+- A report is stored with valid ownership and category.
+- Authorized administrators can review and assign reports.
+- Department staff can update assigned reports.
+- Status history is accurate.
+- Public and private visibility rules work.
+- Anonymous public reports do not expose reporter identity.
 
-These decisions should be made during system design, based on requirements, constraints, reliability, and implementation time.
+### Organizations
+- An organization can apply.
+- An administrator can verify or reject it.
+- Verified organization members have only their authorized capabilities.
+- Users can belong to multiple organizations.
 
-**Next phase:** Review and freeze this PRD, then design the domain model, permission boundaries, API contracts, and system architecture before implementation begins.
+### Volunteering
+- An authorized organization can publish an activity.
+- Citizens can apply.
+- Organization representatives can approve or reject applications.
+- Capacity cannot be exceeded under concurrent requests.
+- Attendance can be recorded for approved participants.
+
+### Platform
+- RBAC is enforced on the backend.
+- Notifications are generated for important events.
+- Search, filters and pagination work.
+- Dashboard metrics reflect actual database records.
+- Audit history exists for important actions.
+- Core workflows survive AI or email provider failures.
+- Critical integration and security tests pass.
+- The deployed application and documentation are usable for demonstration.
+
+---
+
+## 10. Open decisions and change control
+
+The following details require final implementation-level confirmation:
+
+- Exact university email/domain verification process.
+- Whether university reports can be private, public or both in every context.
+- Exact report transition permissions and reopening time limits.
+- Whether organization membership is self-requested, invitation-based or administrator-managed.
+- Exact location/map provider.
+- File storage provider and upload limits.
+- Email provider.
+- Whether refresh-token persistence is used.
+- Exact AI model API contract and deployment method.
+- Data retention and account deletion policy.
+- Whether a separate attendance/check-in workflow is needed beyond registration attendance fields.
+
+Do not silently guess these details. Record decisions before implementing affected behavior.
+
+### Change-control rules
+
+- This PRD is the product requirements source of truth.
+- `db.md` must implement these requirements.
+- `DESIGN.md` governs visual and interaction design.
+- Architecture and API specifications must remain consistent with all three.
+- A change to product scope must update the PRD first.
+- A change to data structure must update `db.md` and include a migration.
+- Do not expand the 15-day scope without an explicit priority trade-off.
+
+**Current status:** Consolidated PRD based on the existing project discussions and later confirmed decisions. Ready for final scope reconciliation and implementation planning.

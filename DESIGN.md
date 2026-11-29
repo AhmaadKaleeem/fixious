@@ -38,7 +38,7 @@ Design for a credible civic service: official but warm, calm and plain during re
 
 ### Logo assets
 
-Use the supplied artwork from `fixious/assets/`. These files are the source of truth. Do not redraw, recreate with CSS, recolour, distort, crop, add effects to, or replace the artwork.
+Use the supplied artwork from `assets/`. These files are the source of truth. Do not redraw, recreate with CSS, recolour, distort, crop, add effects to, or replace the artwork.
 
 | Variant | File | Use |
 |---|---|---|
