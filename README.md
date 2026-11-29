@@ -1,7 +1,7 @@
 # Fixious
 
 <p align="center">
-  <img src="assets/fixious-logo-primary.png" alt="Fixious" width="420">
+  <img src="Assets/fixious-logo-primary.png" alt="Fixious" width="420">
 </p>
 
 **Community coordination and civic issue management.**
