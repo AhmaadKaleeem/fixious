@@ -5,6 +5,20 @@ route areas, using the approved React Router selection. The public landing page
 and a truthful portal placeholder exist; authentication and portal workflows
 are not implemented.
 
+## Visitor experience
+
+The public landing page uses the Fixious civic navigation: an amber route and
+cleanup-truck marker follow the active section, with a compact menu and section
+search on smaller screens. Visitors can navigate to the reporting and community
+introductions, search the available page sections, and follow the hero-to-reporting
+scroll transition. The landing page uses GSAP and ScrollTrigger already included
+in the frontend; reduced-motion preferences disable the authored entrance and
+scroll choreography.
+
+Report submission, sign-in, and the signed-in portal are informational placeholders
+until their product workflows are implemented. The public page does not display
+sample civic reports or invented service metrics.
+
 ## Run locally
 
 From this folder, install dependencies and start the development server:

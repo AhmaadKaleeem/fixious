@@ -31,7 +31,7 @@ Product workflows, authentication and authorization are still unimplemented.
 
 ## Project layout
 
-- `frontend/` contains the React application starter.
+- `frontend/` contains the React public landing page and portal placeholder. See the [frontend README](frontend/README.md) for visitor interactions and local commands.
 - `backend/` contains the NestJS API starter.
 - `docs/PRD.md` contains the current product requirements.
 - `SYSTEM_DESIGN.md` and `docs/db.md` contain the tracked system and database specifications.
