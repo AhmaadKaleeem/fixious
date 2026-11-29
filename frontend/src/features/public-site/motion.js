@@ -139,6 +139,7 @@ export function initLandingMotion(rootElement) {
         }, { threshold: 0.1 })
     const orbitElement = rootElement.querySelector('.hero-art__orbiting-dot')
     if (orbitObserver && orbitElement) orbitObserver.observe(orbitElement)
+    else if (!document.hidden) orbit.resume()
     onVisibilityChange = () => {
       if (document.hidden) orbit.pause()
       else if (orbitElement?.getBoundingClientRect().bottom > 0 && orbitElement.getBoundingClientRect().top < window.innerHeight) orbit.resume()
