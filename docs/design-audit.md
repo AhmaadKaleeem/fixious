@@ -1,6 +1,6 @@
 # Fixious design audit
 
-**Status:** Contract audit updated 2026-11-29. No implemented Fixious screens have been visually validated yet.
+**Status:** Landing page reviewed in-browser on 2026-11-30. The approved design contract remains a starting baseline for unbuilt product screens.
 
 ## Locked identity and product truth
 
@@ -15,12 +15,24 @@
 
 The approved layout families, type and spacing values, gutters, widths, navigation, radii, composition guidance, and accessibility requirements are recorded in DESIGN.md ?4 and ?6 and summarized in DESIGN-DECISION-REGISTER.md. Values are approved as starting defaults, not visually validated outcomes.
 
+## Landing page review (2026-11-30)
+
+- Implemented the public landing page with the supplied primary/reverse logos and transparent `assets/hero_img.png`. The original photo was preserved; a clean Amber circle sits behind it, and the photo retains its transparent organic edge. The CSS dot texture was removed without adding a replacement texture.
+- Captured and inspected the rendered page at 1440×900, 1024×768, 768×1024, 390×844, and 320×800. The two-column hero becomes a single column on mobile; no horizontal overflow appeared at 320px. The headline uses the approved 40px display size, with 36px at the narrowest width.
+- Checked the public sections, footer, report call to action, and `/sign-in` placeholder. Mobile browser interaction confirmed menu open/close state, Escape behavior, and navigation to the sign-in placeholder. The report and sign-in destinations clearly state that account/report workflows are not available yet.
+- Impeccable and Taste critique found the 768px desktop composition crowded the headline against the image and the primary action lacked a clear press response. The tablet breakpoint now stacks the hero and switches to the accessible mobile menu; the Amber/Forest report action has restrained hover, press, and arrow movement. Supporting text on Mist was also adjusted to the approved light-surface text token.
+- The public navigation now stays available while scrolling, uses a Forest underline for hover/focus feedback, and animates the mobile disclosure panel with opacity and a short vertical shift. The Impeccable motion capture measured the desktop underline at 160–180ms normally and 0.01ms with reduced motion; its motion review passed.
+- The desktop navigation now gives the logo, centered section links, and account actions distinct alignment zones. Current-section feedback updates while scrolling and handles the short final section at page end.
+- Refined the navbar art to match the supplied reference: the official logo sits before the grayscale cleanup-person image; an inline SVG clips the photo into an Amber dome with a bowl-shaped lower edge and a fine Mist outline. A single tapered Amber path runs above the links beneath the existing moving van. The 1672×941 desktop capture showed the dome fully above the pill; the 1024×768 layout uses the compact menu. At 390×844 the menu opened with no horizontal overflow. Desktop checks confirmed the section links resolve, the van follows pointer hover, search opens and focuses its input, and the Get Started link targets the sign-in placeholder. Reduced-motion emulation reduced the indicator transition to 0.01ms.
+- A controlled Chromium run at 390×844 with reduced motion enabled verified the mobile menu's open state, Escape close, reopen, and section-link close. The toggle label and `aria-expanded` state matched the dialog after each step; the browser reported no page errors.
+- The landing entrance now coordinates a brief navigation arrival, headline reveal, supporting copy, staggered actions, and the circle/photo overlap. The photo and circle entrance starts when the supplied image is ready. The sequence runs only when reduced motion is not requested; page content remains visible before it begins.
+- Browser capture showed no page errors. The only console message was React's development-tools suggestion.
+
 ## Implementation evidence still needed
 
-- The frontend still contains Vite/React starter content and default purple/light-dark styling; it is not a Fixious interface and does not validate the approved baseline.
-- No Fixious report, activity, form, or operations screen exists to evaluate typography, spacing, navigation, page composition, or responsive behavior.
+- Identity, report, activity, form, and operations product screens do not yet exist; their actual information hierarchy, page composition, and responsive behavior still need review.
 - Component-level loading, empty, error, success, focus, and disabled treatments still need inspection when implemented.
 
 ## Validation required before calling a screen complete
 
-Review actual screens at 320, 375, 768, 1024, 1280 and 1440px widths. Check real report text, names, addresses, missing and long content, form errors, status history, keyboard operation, visible focus, contrast, touch targets and reduced-motion behavior. Record evidence and changes here; keep the product contract and decision register synchronized.
+The landing page was reviewed at 320, 390, 768, 1024 and 1440px. Review later product screens at the full approved widths (320, 375, 768, 1024, 1280 and 1440px). Check real report text, names, addresses, missing and long content, form errors, status history, keyboard operation, visible focus, contrast, touch targets and reduced-motion behavior. Record evidence and changes here; keep the product contract and decision register synchronized.

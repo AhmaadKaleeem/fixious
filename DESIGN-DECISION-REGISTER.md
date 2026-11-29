@@ -18,11 +18,11 @@ This register records approved decisions and deferred choices. Approved starting
 | Spacing scale | Approved baseline; unvalidated | 4px base scale in DESIGN.md ?4; validate rhythm on actual screens. |
 | Page gutters | Approved baseline; unvalidated | Responsive starting values in DESIGN.md ?4; validate at the required review widths. |
 | Content widths | Approved baseline; unvalidated | About 1120px public reading / 1280px operational work; validate against real content. |
-| Navigation | Approved baseline; unvalidated | Top navigation for public pages; sidebar only for sufficiently complex signed-in workspaces. |
+| Navigation | Public landing reviewed; portal navigation pending | Top navigation for public pages; sidebar only for sufficiently complex signed-in workspaces. Landing navigation has centered section links, active-section feedback, and an accessible responsive menu; signed-in portal navigation has not been implemented. |
 | Component radii | Approved baseline; unvalidated | 4/6/8/12px by component purpose; avoid universal card containers. |
 | Iconography | Deferred | No library selected. Select one outline family only when implementation has a concrete need. |
-| Motion | Approved baseline | Short functional transitions and reduced-motion support. |
-| Responsive breakpoints | Approved starting baseline; unvalidated | Gutter ranges in DESIGN.md ?4; review layouts at 320, 375, 768, 1024, 1280 and 1440px. |
+| Motion | Landing page reviewed | Coordinated entrance and navigation feedback use short transitions with a reduced-motion path; see the landing-page evidence in docs/design-audit.md. |
+| Responsive breakpoints | Landing page reviewed; other layouts pending | Gutter ranges in DESIGN.md ?4; landing layout reviewed at 320, 390, 768, 1024, and 1440px. Review other layouts at 320, 375, 768, 1024, 1280 and 1440px. |
 | 60/30/10 application | Approved | Page-composition guidance, not a literal pixel quota; task screens must remain readable and usable. |
 | Dark mode | Deferred | Do not implement without a separate design. |
 | Urdu typeface and RTL | Deferred | Evaluate with a complete RTL design and real-content prototype. |
@@ -32,4 +32,4 @@ This register records approved decisions and deferred choices. Approved starting
 | Participation semantics | Approved product constraint | Apply is a request; approval is subject to available capacity and is not attendance. |
 | Location provider and precision | Deferred | Decide when map integration is scheduled; text entry remains available. |
 | Logo minimum size and clear space | Needs measurement | Follow original asset guidance or approve measured values before adding numeric constraints. |
-| Page-level validation | Pending implementation | No page layout is considered visually validated until checked against an implemented screen. Record findings in docs/design-audit.md. |
+| Page-level validation | Partial | Public landing page reviewed on 2026-11-30; portal, report, activity, form, and operations layouts still need implemented-screen review. Record findings in docs/design-audit.md. |

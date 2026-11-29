@@ -65,12 +65,14 @@ One account per person. A user can be a citizen and also have memberships in mul
 | name | varchar(120) | NOT NULL |
 | email | varchar(255) | NOT NULL, UNIQUE |
 | password_hash | varchar(255) | NOT NULL |
-| account_status | varchar(20) | NOT NULL, default `ACTIVE` |
+| account_status | varchar(20) | NOT NULL, default `PENDING_VERIFICATION` |
 | email_verified_at | timestamptz | NULL |
 | created_at | timestamptz | NOT NULL |
 | updated_at | timestamptz | NOT NULL |
 
 Account statuses: `ACTIVE`, `SUSPENDED`, `PENDING_VERIFICATION`.
+
+Registration creates the user as `PENDING_VERIFICATION`. Successful account email verification sets `email_verified_at` and transitions the account to `ACTIVE`. Login and verification-resend responses must not disclose whether an arbitrary email address is registered. No authenticated session is issued before verification; `SUSPENDED` denies access regardless of verification state.
 
 Email comparison must be case-insensitive. Normalize email before storage and enforce uniqueness on the normalized value.
 
@@ -112,20 +114,57 @@ Never store raw verification tokens.
 
 A verified university email must be associated with the user and the relevant university membership or verification workflow. Do not assume that possession of any email address automatically grants department privileges.
 
-## 2.4 `refresh_tokens`
+## 2.4 `user_sessions`
 
-Required only if the selected JWT strategy uses persistent refresh tokens.
+One row per authenticated device/session. A session is also the boundary for refresh-token rotation, reuse response and revocation. This table is required by the established JWT access + persistent refresh-session design in `SYSTEM_DESIGN.md`.
+
+| Column | Type | Rules |
+|---|---|---|
+| id | uuid | PK; session identifier |
+| user_id | uuid | NOT NULL, FK -> users.id |
+| created_at | timestamptz | NOT NULL |
+| last_activity_at | timestamptz | NOT NULL |
+| inactivity_expires_at | timestamptz | NOT NULL; extended only by an accepted refresh |
+| absolute_expires_at | timestamptz | NOT NULL; fixed at session creation |
+| revoked_at | timestamptz | NULL |
+
+Require `absolute_expires_at > created_at` and `inactivity_expires_at <= absolute_expires_at`. Enforce the 30-day sliding inactivity and 90-day absolute expiry in the Identity application transaction.
+
+Use the established 30-day inactivity and 90-day absolute-expiry baselines. A revoked, inactive-expired or absolute-expired session cannot refresh. Session listing/revocation is scoped to its owning user. Do not store IP addresses or unnecessary device data by default.
+
+## 2.5 `refresh_tokens`
 
 | Column | Type | Rules |
 |---|---|---|
 | id | uuid | PK |
-| user_id | uuid | FK -> users.id |
-| token_hash | varchar(255) | NOT NULL |
+| session_id | uuid | NOT NULL, FK -> user_sessions.id |
+| token_hash | varchar(255) | NOT NULL, UNIQUE |
 | expires_at | timestamptz | NOT NULL |
+| consumed_at | timestamptz | NULL |
 | revoked_at | timestamptz | NULL |
+| replaced_by_id | uuid | FK -> refresh_tokens.id, NULL |
 | created_at | timestamptz | NOT NULL |
 
-Never store plaintext refresh tokens.
+Never store plaintext refresh tokens. A session is the token-family boundary; keep token history for replay detection. Refresh atomically consumes the current token and creates its replacement. Reuse of a consumed token revokes that session, and the revocation must commit before the error response. Ensure concurrent refresh requests cannot create two active tokens or falsely revoke a valid session.
+
+Token `expires_at` must not exceed the owning session's absolute expiry; enforce this in the Identity transaction because it spans rows.
+
+Partial unique index: one unconsumed, unrevoked refresh token per `session_id`.
+
+## 2.6 `password_reset_tokens`
+
+Single-use password-reset credentials. Reset tokens are separate from account email-verification tokens.
+
+| Column | Type | Rules |
+|---|---|---|
+| id | uuid | PK |
+| user_id | uuid | NOT NULL, FK -> users.id |
+| token_hash | varchar(255) | NOT NULL, UNIQUE |
+| expires_at | timestamptz | NOT NULL |
+| consumed_at | timestamptz | NULL |
+| created_at | timestamptz | NOT NULL |
+
+Never store raw reset tokens. The established expiry is 30 minutes. A successful reset consumes the token, updates the password hash and revokes the user's active sessions in one transaction. Token consumption, password update and session revocation are atomic: do not commit them separately. Return a generic response for reset requests so account existence is not exposed. Password recovery is in the approved Identity MVP scope.
 
 ---
 
@@ -631,6 +670,11 @@ Implement the following indexes in migrations.
 ### Identity
 - Unique normalized `users.email`.
 - Unique `(user_id, role)` on `user_platform_roles`.
+- Index `user_sessions(user_id, created_at DESC)`.
+- Index `user_sessions(user_id, revoked_at, inactivity_expires_at)` for active-session lookup.
+- Partial unique index on `refresh_tokens(session_id)` where `consumed_at IS NULL AND revoked_at IS NULL`.
+- Index `refresh_tokens(session_id, created_at DESC)` for token-family history.
+- Index `password_reset_tokens(user_id, created_at DESC)`.
 - Index `organization_memberships(user_id, membership_status)`.
 - Index `organization_memberships(organization_id, role, membership_status)`.
 - Unique `(user_id, organization_id)` on memberships.
@@ -681,7 +725,9 @@ The following operations require transactions:
 4. Activity registration + capacity validation + registration insert.
 5. Registration withdrawal or rejection + capacity-affecting status change.
 6. Organization approval + organization creation/verification + membership setup.
-7. Other operations that require multiple related writes to succeed together.
+7. Refresh-token rotation + current-token consumption + replacement creation.
+8. Password reset + token consumption + session revocation.
+9. Other operations that require multiple related writes to succeed together.
 
 Never include AI, email, file-storage or other network calls inside a database transaction.
 
@@ -693,7 +739,7 @@ Use the transaction-scoped TypeORM manager for every database operation inside a
 
 | Module | Owns |
 |---|---|
-| Identity | users, platform roles, verification tokens, refresh tokens |
+| Identity | users, platform roles, verification/reset tokens, sessions, refresh tokens |
 | Organizations | organizations, applications, departments, memberships |
 | Reports | reports, media metadata, comments, support, assignments, histories, classifications |
 | Activities | activities, registrations, capacity and attendance |
@@ -715,19 +761,20 @@ Create migrations in dependency order:
 
 1. Users and authentication.
 2. Platform roles and email verification.
-3. Organizations and organization applications.
-4. Departments and memberships.
-5. Categories.
-6. Civic reports.
-7. Report media, comments and support.
-8. Assignments and status history.
-9. Report classifications.
-10. Activities and registrations.
-11. Notifications and delivery records.
-12. Audit logs.
-13. Outbox events.
-14. Required indexes and partial unique indexes.
-15. Seed data.
+3. Sessions, refresh tokens and password-reset tokens.
+4. Organizations and organization applications.
+5. Departments and memberships.
+6. Categories.
+7. Civic reports.
+8. Report media, comments and support.
+9. Assignments and status history.
+10. Report classifications.
+11. Activities and registrations.
+12. Notifications and delivery records.
+13. Audit logs.
+14. Outbox events.
+15. Required indexes and partial unique indexes.
+16. Seed data.
 
 The actual migration files may combine closely related tables, but foreign-key dependencies must be respected.
 
@@ -756,6 +803,7 @@ The database is ready for implementation when:
 - [ ] Unique and check constraints are implemented.
 - [ ] Required indexes exist.
 - [ ] Report and registration lifecycle values are defined.
+- [ ] Persistent session, refresh rotation/reuse and password-reset storage match `SYSTEM_DESIGN.md`.
 - [ ] Capacity concurrency is protected.
 - [ ] Private and anonymous report access can be enforced.
 - [ ] Organization and department relationships are valid.

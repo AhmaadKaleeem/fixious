@@ -1,16 +1,25 @@
 # Fixious backend
 
-The backend is built with NestJS on Node.js. The current starter exposes
-NestJS's default root route; Fixious API workflows are still to be built.
+The backend uses NestJS, TypeORM and PostgreSQL. Foundation provides `/api/v1`,
+validated environment configuration, migrations, request IDs, DTO validation,
+structured errors and health/readiness. Product routes and Identity are still
+to be built.
 
 ## Run locally
 
-From this folder, install dependencies and start the development server:
+From this folder, copy `.env.example` to `.env`, start the repository's local
+PostgreSQL service, then install dependencies and start the development server:
 
 ```sh
-npm install
+Copy-Item .env.example .env
+docker compose -f ../compose.yaml up -d postgres
+npm ci
+npm run db:migrations:run
 npm run start:dev
 ```
+
+The Vite development server proxies `/api` to this service. Health endpoints
+are `/api/v1/health/live` and `/api/v1/health/ready`.
 
 ## Selected backend stack
 
@@ -19,8 +28,8 @@ npm run start:dev
 - JWT authentication
 - Role-based access control (RBAC)
 
-The starter does not yet connect to PostgreSQL or configure TypeORM, JWT, or
-RBAC. See the [requirements draft](../docs/PRD.md) for the planned workflows.
+Identity, JWT and RBAC are not implemented. See the approved
+[product requirements](../docs/PRD.md) for the planned workflows.
 
 ## Other commands
 

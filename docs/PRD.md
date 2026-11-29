@@ -569,12 +569,13 @@ The following details require final implementation-level confirmation:
 - Exact location/map provider.
 - File storage provider and upload limits.
 - Email provider.
-- Whether refresh-token persistence is used.
 - Exact AI model API contract and deployment method.
 - Data retention and account deletion policy.
 - Whether a separate attendance/check-in workflow is needed beyond registration attendance fields.
 
 Do not silently guess these details. Record decisions before implementing affected behavior.
+
+Refresh-token persistence is not an open product decision: `SYSTEM_DESIGN.md` establishes persisted, rotating refresh sessions. The schema is specified in `docs/db.md`.
 
 ### Change-control rules
 

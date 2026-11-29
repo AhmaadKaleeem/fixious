@@ -24,9 +24,10 @@ The product requirements and release scope are in [docs/PRD.md](docs/PRD.md). Ar
 | Authentication | JWT |
 | Authorization | Role-based access control (RBAC) |
 
-The frontend currently uses React with Vite and JSX. The backend is a NestJS
-TypeScript starter. PostgreSQL, TypeORM, authentication, authorization, and the
-Fixious workflows are specified but not yet implemented.
+The frontend uses React with Vite and JSX. Foundation now configures a local
+PostgreSQL database, TypeORM migrations, `/api/v1`, request IDs, validation,
+structured errors, health/readiness, and a same-origin development API proxy.
+Product workflows, authentication and authorization are still unimplemented.
 
 ## Project layout
 
@@ -47,19 +48,36 @@ cd fixious
 
 ## Run locally
 
-Install dependencies and start each app in a separate terminal.
+Copy the examples to local environment files, then start PostgreSQL and apply
+the migration ledger. These files contain development settings only.
 
-```sh
-cd frontend
-npm install
-npm run dev
+```powershell
+Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env
+docker compose up -d postgres
 ```
+
+Install and start the backend from `backend/`:
 
 ```sh
 cd backend
-npm install
+npm ci
+npm run db:migrations:run
 npm run start:dev
 ```
+
+Install and start the frontend from `frontend/` in a second terminal:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Vite forwards `/api` to the local NestJS API. Liveness and PostgreSQL readiness
+are available at `/api/v1/health/live` and `/api/v1/health/ready`. Foundation
+does not yet create product tables; `db:migrations:run` initializes the
+TypeORM migration ledger in an empty database.
 
 See [AGENT-TOOLS.md](AGENT-TOOLS.md) for installed skill and tool guidance and
 [AGENTS.md](AGENTS.md) for the shared agent instructions.

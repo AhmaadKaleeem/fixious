@@ -1,7 +1,7 @@
 # DESIGN.md — Fixious
 
 **Purpose:** Implementation design contract for Fixious, a civic platform for Islamabad.
-**Status:** Brand identity, product scope, tone, colour tokens, and the §4 visual baseline are approved. Typography, spacing, navigation, responsive behavior, and page composition remain unvalidated against implemented screens. Icon library, dark mode, and Urdu/RTL are deferred.
+**Status:** Brand identity, product scope, tone, colour tokens, and the §4 visual baseline are approved. Typography, spacing, navigation, responsive behavior, and composition have been reviewed on the public landing page; report, activity, form, and operations layouts remain unvalidated. Icon library, dark mode, and Urdu/RTL are deferred.
 
 ## 1. Product and design objective
 
@@ -103,9 +103,9 @@ Treat 60/30/10 as page-composition guidance, not a literal pixel quota for every
 - Do not repurpose status colours for unrelated categories.
 - Do not invent dark mode by inverting this palette. Dark mode is deferred.
 
-## 4. Approved visual baseline (not yet visually validated)
+## 4. Approved visual baseline (landing page reviewed; product screens remain unvalidated)
 
-The following baseline is approved for implementation. No completed Fixious screens have been evaluated against it yet. Validate typography, spacing, navigation, responsive behavior, and page composition on actual report, activity, form, and operations screens. Approval of these starting defaults is not evidence that a page layout has passed visual or usability review. Record evidence and any resulting changes in the design audit and this contract.
+The following baseline is approved for implementation. The public landing page was reviewed on 2026-11-30 at 320, 390, 768, 1024, and 1440px. Validate typography, spacing, navigation, responsive behavior, and page composition separately on actual report, activity, form, and operations screens. Approval of these starting defaults is not evidence that an unbuilt page layout has passed visual or usability review. Record evidence and any resulting changes in the design audit and this contract.
 
 ### Direction and page families
 
@@ -207,6 +207,15 @@ Use explicit wording such as “Blood donation camp”. Show organizer, date/tim
 - Never claim a report is fixed, verified, assigned, or reviewed unless the data confirms it.
 - Error messages should explain what happened, what was saved, and what to do next without blaming the user.
 
+### Public-page claims
+
+- Lead with the two supported journeys: residents submit community reports and follow recorded progress; people discover volunteer activities published by organizations.
+- Keep “Report an issue” as the primary public action and activity discovery as the secondary path.
+- Describe only recorded progress. Do not promise that a department will respond, assign, or resolve a report by a particular time.
+- Do not invent testimonials, impact figures, partners, organization credentials, or public report examples.
+- Describe an activity application as a request until an authorized organization approves it; a pending request is not a reserved place.
+- Use “verified organization” only after platform-admin verification is recorded.
+
 ### Interaction and accessibility (MUST)
 
 - Every visible control must work, or be rendered as non-interactive text.
@@ -280,8 +289,8 @@ Before merging a page, verify:
 
 | Area | Status |
 |---|---|
-| Typography, spacing, navigation, responsive gutters, and page families | Approved starting baseline in ?4; not visually validated until checked against implemented screens. |
-| Page-specific layouts | Must be validated on actual report, activity, form, and operations screens. Do not claim visual validation before inspection. |
+| Typography, spacing, navigation, responsive gutters, and page families | Approved starting baseline in ?4; reviewed on the landing page, not globally validated. |
+| Page-specific layouts | Landing page reviewed; report, activity, form, and operations screens must be validated when implemented. Do not claim validation before inspection. |
 | Icon library | Deferred; select when an implemented screen has a concrete need for icons. |
 | Dark mode | Deferred; do not implement without a separate design approval. |
 | Urdu/RTL | Deferred; requires a complete RTL design and real-content prototype. |

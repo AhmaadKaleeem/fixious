@@ -25,6 +25,7 @@ These are product constraints, not new architectural proposals. The PRD and db.m
 | Internal structure | Layered architecture | Separates HTTP handling, use cases, domain rules and persistence. |
 | Dependency boundaries | Hexagonal principles / ports and adapters | Core business logic does not depend directly on TypeORM, email provider or AI service. |
 | Frontend organization | Feature-oriented React application | UI and API logic can be grouped by product capability. |
+| Public site and portal | Separate route areas in the same React/Vite application | Distinct page shells and feature ownership, with shared brand tokens and API client; no second frontend deployment. |
 | API style | REST | Resource-oriented workflows fit reports, organizations and activities; simple browser integration. |
 | Database | PostgreSQL | Relational integrity, transactions, constraints and locking suit the domain. |
 | ORM | TypeORM | Selected for NestJS integration, entity/repository patterns, migrations and transaction support. |
@@ -129,7 +130,7 @@ TypeORM is an access tool, not a substitute for PostgreSQL knowledge. Critical i
 
 | Module | Owns | Must not own |
 | --- | --- | --- |
-| Identity | Users, credentials, verification, password reset, sessions, authentication | Organization memberships, reports, activity registrations |
+| Identity | Users, credentials, verification, password reset, sessions, refresh rotation, authentication | Organization memberships, reports, activity registrations |
 | Organizations | Organizations, organization applications, departments, memberships, organization roles and affiliation verification | Password hashes, refresh-token rotation, report lifecycle |
 | Reports | Civic reports, media metadata, comments/support, assignments, report status history and classification results | User credentials, organization internal repositories |
 | Activities | Activities, registrations, capacity, approval/rejection and attendance | User credentials, email delivery |
@@ -146,6 +147,12 @@ TypeORM is an access tool, not a substitute for PostgreSQL knowledge. Critical i
 - Use explicit contracts for operations that cross a module boundary.
 - Use outbox events for reliable asynchronous side effects, not direct cross-module table writes.
 - Keep synchronous calls inside the monolith when the caller needs an immediate business result; do not add a message broker for ordinary method calls.
+
+## 10.2 Frontend route areas
+
+The React/Vite frontend is one application with separate public-site and signed-in portal route areas. Keep their pages and layout components in feature-owned directories; share only cross-cutting design tokens and client infrastructure where needed. The public landing page and the portal must not become separate frontend deployments without a new architecture decision. The portal placeholder is informational only; Identity and portal workflows remain unimplemented.
+
+When portal features are implemented, frontend route guards may shape navigation and user experience, but the NestJS API remains responsible for authentication and authorization on every protected operation. Keep public-site content and signed-in portal UI separate without duplicating the app runtime or violating backend module ownership.
 # 11. Layered + hexagonal module structure
 
 reports/
@@ -255,7 +262,11 @@ Identity establishes the user and manages credentials/sessions. It does not deci
 | Password length | Minimum 12, maximum 128; allow passphrases | Established baseline |
 | Email verification | Single-use, hashed token; 24-hour expiry | Established baseline |
 | Password reset | Single-use, hashed token; 30-minute expiry; revoke sessions | Established baseline |
-| Rate limiting | Protect login, registration, verification resend and reset | Required; exact thresholds pending |
+| JWT signing | HS256 with a cryptographically random secret of at least 256 bits; algorithm pinned by the API | Approved; see `docs/engineering/foundation-identity-readiness.md` D-09 |
+| Access-token revocation | Access token carries session ID; centralized guard checks active session on protected requests and fails closed if PostgreSQL is unavailable | Approved; see D-02 |
+| Unverified accounts | No authenticated session until verification; registration gives clear verification instructions; login/resend do not disclose account existence | Approved; see D-04 |
+| Rate limiting | Login: 10 failed/account/15 min and 30/IP/15 min; registration: 5/IP/hour; verification resend and password reset: 3/account/hour and 10/IP/hour | Approved initial limits; see D-07; monitor before production |
+| Rate-limit deployment | One API process initially; in-memory throttling is not coordinated across replicas; shared storage is required before scaling | Approved operational condition; no Redis |
 | MFA | Mandatory for platform admins before production; general MFA deferred | Established security baseline |
 
 ## 13.2 Browser token handling
@@ -269,7 +280,7 @@ Browser-managed cookie:
 PostgreSQL:
   session record + hashed refresh token
 
-React sends the access token using `Authorization: Bearer <token>`. The browser sends the refresh cookie only to the refresh endpoint. The refresh token is never readable by application JavaScript.
+React sends the access token using `Authorization: Bearer <token>`. The refresh cookie is never readable by application JavaScript and is scoped to the refresh endpoint; ordinary API calls use the access token, not cookie authentication.
 
 ## 13.3 Refresh rotation
 
@@ -282,14 +293,31 @@ React sends the access token using `Authorization: Bearer <token>`. The browser 
 - Coordinate concurrent refresh requests to avoid false-positive reuse detection and inconsistent cookie writes.
 ## 13.4 Cookies, CORS and CSRF
 
-Use HTTPS in production. Configure the refresh cookie as HttpOnly and Secure, with an appropriate SameSite policy and narrow path. Prefer a same-site deployment topology for the web app and API. Configure CORS to explicit trusted origins with credentials only where needed. Validate Origin and implement CSRF protection for cookie-authenticated state-changing requests where cross-site behavior permits risk. Do not assume SameSite alone solves every deployment configuration.
+Use HTTPS in production. Configure the refresh cookie as HttpOnly and Secure, with an appropriate SameSite policy and narrow path. The approved deployment is same-origin for the browser; configure CORS only if a later hosting constraint requires another origin. Validate Origin and apply CSRF protection to every cookie-authenticated state-changing request. SameSite is an additional defense, not the only CSRF control.
+
+### Approved browser/API defaults
+
+These defaults were approved in the readiness review. Conditions and alternatives are recorded in [`docs/engineering/foundation-identity-readiness.md`](docs/engineering/foundation-identity-readiness.md).
+
+| Concern | Approved default | Status / conditions |
+|---|---|---|
+| Production topology | Same-origin frontend and API path, with reverse proxy routing `/api` to NestJS; Vite proxies `/api` locally | Approved; production hosting still unselected |
+| Refresh cookie | Host-only, `HttpOnly`, `Secure` in production, `SameSite=Lax`, path `/api/v1/auth/refresh`; no broad `Domain` | Approved |
+| CORS | Same-origin deployment needs no browser CORS exception; if a separate origin is later required, use exact allowlist and credentials only where needed | Approved |
+| CSRF | Exact trusted `Origin` plus required custom `X-CSRF-Protection` header on every cookie-authenticated state-changing route | Approved |
+
+Access JWT remains memory-only and is sent as a Bearer token. Do not place it in browser local or session storage. A cross-site deployment would require a separate reviewed cookie/CSRF decision.
+
+The login response for valid credentials on an unverified account does not issue a session and does not disclose registration state. The registration response clearly asks the user to verify email; verification resend remains generic. `SUSPENDED` overrides verification state for access.
+
+The reverse proxy must preserve the expected public host/origin and must not expose NestJS directly. Verify the actual production proxy and browser cookie behavior before release. The single-process limit applies to the initial deployment; do not claim in-memory rate limits coordinate across replicas. Local Vite forwards `/api` to NestJS, so browser requests stay same-origin and need no CORS exception.
 
 ## 13.5 Identity module responsibilities
 
 - Account registration and account status.
-- Login, access-token issuance and token validation.
+- Login, access-token issuance and token validation through one centralized guard/session check.
 - Refresh, session listing, session revocation and logout.
-- Password change, forgot-password and reset-password flows.
+- Password change, forgot-password and reset-password flows. Reset-token consumption, password update and session revocation commit atomically.
 - Email verification request and confirmation.
 - Return the authenticated principal/current-user identity.
 Identity does not own organization profile, department membership, university affiliation or organization roles. Those belong to Organizations.
@@ -323,7 +351,9 @@ Identity does not own organization profile, department membership, university af
 | password_reset_tokens | Hashed reset token, expiry and consumption state. |
 | user_platform_roles | Platform-wide roles only; organization roles are owned elsewhere. |
 
-These are logical table responsibilities. Final columns, indexes, uniqueness and foreign keys belong in DATABASE.md and TypeORM migrations. A database constraint should ensure no more than one active refresh token exists for a session.
+These are logical table responsibilities. Final columns, indexes, uniqueness and foreign keys belong in `docs/db.md` and TypeORM migrations. A database constraint should ensure no more than one active refresh token exists for a session.
+
+The relational definitions live in [`docs/db.md`](docs/db.md).
 
 # 14. Data model and integrity rules
 
@@ -414,7 +444,24 @@ Authentication identifies the user. Authorization decides whether the user can p
 - Check resource ownership, visibility, organization scope and action permission on the backend.
 - Never trust a role, organization ID, owner ID or status supplied by the browser without server-side verification.
 - Use least privilege and deny by default.
-The detailed RBAC matrix is pending and must be completed before implementing protected organization/report/activity operations.
+
+The following focused matrix is **approved**. Permission checks belong in use cases or a shared policy layer, not only in controllers or frontend navigation. Detailed options and approval conditions are in [`docs/engineering/foundation-identity-readiness.md`](docs/engineering/foundation-identity-readiness.md) D-03.
+
+| Resource / action | Citizen | Organization Admin | Department Staff | Platform Admin |
+|---|---|---|---|---|
+| Account/session | Manage own | Manage own | Manage own | Manage own; platform account controls are separate and audited |
+| Public reports | Read safe public projection; create/read own | Same citizen permissions | Same citizen permissions | Read/review |
+| Private reports | Later: read own private report when that scope is enabled | No report access from org role alone | Later: only responsible assigned scope, subject to privacy/anonymity | Operational access as PRD permits; audit sensitive access |
+| Report review/assignment | None | None from org role alone | Read/update assigned department reports; no assignment | Review, classify and assign/reassign |
+| Organization verification | Submit/read own application | None | None | Review and decide org plus nominated initial manager separately |
+| Organization/departments | None | Manage own verified organization and basic departments | None | Platform oversight/intervention, audited |
+| Add organization members | None | Not granted until the member-admission policy is approved | None | Only through an approved, audited platform workflow |
+| Activities/applications | Browse/apply; read own decisions | Manage activities and applications for own verified organization | None | Platform oversight/moderation |
+| Categories/platform settings/audit | None | None | None | Platform-wide management/read, audited |
+
+Permissions from multiple roles are additive, but each permission is checked against the resource's organization, department, ownership and assignment. An organization-admin role alone never grants report access; report work requires independently authorized department membership/assignment. Tests must cover cross-organization denial, cross-department denial, and multi-role users without scope bypass. The matrix does not settle the later report transition graph, university affiliation rules, or member-admission policy.
+
+Identity centralizes authentication and persisted-session validation in one guard/shared mechanism that attaches the trusted principal. Protected requests fail closed when PostgreSQL cannot verify the session. Resource authorization runs in use cases/shared policy so controller guards or frontend navigation cannot replace organization, department, ownership and assignment checks.
 
 ## 16.2 Audit
 
@@ -447,7 +494,8 @@ Do not optimize for an arbitrary 100% coverage target. Prioritize the workflows 
 - Keep secrets out of source control and logs.
 - Use HTTPS in production.
 - Run database migrations as an explicit deployment step.
-- Provide a reproducible local development setup, likely using Docker Compose for PostgreSQL.
+- Provide a reproducible local development setup using Docker Compose for PostgreSQL. The initial deployment runs one API process; shared rate-limit storage is required before adding replicas.
+- In production route the public same-origin `/api` path through a reverse proxy to NestJS; preserve the expected public host/origin and do not expose the backend directly. Verify browser cookie and proxy behavior before release.
 - Back up PostgreSQL and define a restore procedure before production data is accepted.
 - Choose frontend hosting, API hosting, object storage and email provider based on actual cost, access and operational constraints; these providers are not selected in this document.
 ## 17.3 Repository structure
@@ -474,14 +522,13 @@ Each feature is a vertical slice: frontend, backend, database, authorization and
 
 | Decision | Status / next action |
 | --- | --- |
-| Authorization matrix | Define platform roles, organization roles, scopes and resource-level rules before protected endpoints. |
 | Organization evidence | Manual platform-admin verification is approved. Define evidence requirements when the organization application is implemented; the administrator must also explicitly approve the nominated initial manager. |
 | Additional memberships | Define how organization managers add further members when that workflow is implemented. |
 | University affiliation | Define accepted evidence and access scope before university-specific reporting. |
-| Deployment topology | Select hosting and same-site frontend/API arrangement when preparing deployment. |
+| Deployment topology | Same-origin app/API path is approved; select hosting and prove reverse-proxy/browser behavior before production release. |
 | Object storage provider | Select after cost, access and privacy review when media enters scope. |
-| Email provider | Select for deployment; use a local mail sink during development if useful. |
-| Exact auth limits | Tune rate limits, cookie settings and session policy against actual deployment topology. |
+| Email provider | Local SMTP capture for development is approved; select production provider for deployment. |
+| Rate-limit storage at scale | Initial deployment is one API process; select shared storage before running multiple replicas. Do not add Redis without a separately approved need. |
 | MFA implementation | Required for platform administrators before production; select implementation during Identity work. |
 | Map/location provider | Decide when map integration is scheduled; text-based location remains available. |
 | AI integration contract | Define separately with the AI project; core workflows must not depend on AI availability. |
