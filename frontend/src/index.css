@@ -11,6 +11,9 @@
   --input-line: #6B8576;
   --white: #FFFFFF;
   --amber-hover: #E6A100;
+  --page-scroll-progress: 0;
+  --page-scroll-indicator-height: 3px;
+  --page-scroll-indicator-color: var(--amber);
 
   font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
   color: var(--text-on-light);
@@ -36,12 +39,29 @@
 html {
   min-width: 320px;
   background: var(--mist);
+  overflow-x: clip;
+}
+
+/* The landing page supplies its own indicator. Other routes keep the native scrollbar. */
+html.fixious-custom-scrollbar,
+html.fixious-custom-scrollbar body {
+  /* Keep wheel, touch, and keyboard scrolling enabled. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html.fixious-custom-scrollbar::-webkit-scrollbar,
+html.fixious-custom-scrollbar body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  overflow-x: clip;
 }
 
 body,

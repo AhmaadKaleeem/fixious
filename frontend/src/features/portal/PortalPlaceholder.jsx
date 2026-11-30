@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
-import fixiousLogo from '../../../../assets/fixious-logo-primary.png'
-import fixiousReverseLogo from '../../../../assets/fixious-logo-reverse.png'
+import fixiousLogo from '../../../../Assets/fixious-logo-primary.png'
+import fixiousReverseLogo from '../../../../Assets/fixious-logo-reverse.png'
 import './PortalPlaceholder.css'
 
 export default function PortalPlaceholder() {

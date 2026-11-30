@@ -14,6 +14,7 @@ Fixious is a responsive civic reporting and community engagement platform for Is
 - Database or persistence: [`docs/db.md`](docs/db.md); it is tracked and is authoritative for relational schema details.
 - Backend code: [`backend/AGENTS.md`](backend/AGENTS.md) and [`docs/engineering/backend.md`](docs/engineering/backend.md).
 - Frontend or visual work: [`DESIGN.md`](DESIGN.md), [`DESIGN-DECISION-REGISTER.md`](DESIGN-DECISION-REGISTER.md), [`docs/design-audit.md`](docs/design-audit.md), [`AGENT-COMPLIANCE-CHECKLIST.md`](AGENT-COMPLIANCE-CHECKLIST.md), and [`docs/engineering/frontend-ui.md`](docs/engineering/frontend-ui.md).
+- GSAP or Three.js motion work: when the guides are installed, consult the matching local skills listed in [`AGENT-TOOLS.md`](AGENT-TOOLS.md) before implementation; use the existing animation stack and dependencies unless the task establishes a need to change them.
 - Security or data handling: [`docs/engineering/data-security.md`](docs/engineering/data-security.md).
 - Tests or verification: [`docs/engineering/testing-verification.md`](docs/engineering/testing-verification.md).
 

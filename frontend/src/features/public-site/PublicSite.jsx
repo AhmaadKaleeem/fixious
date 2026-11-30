@@ -1,19 +1,26 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import fixiousLogo from '../../../../assets/fixious-logo-primary.png'
-import fixiousReverseLogo from '../../../../assets/fixious-logo-reverse.png'
-import heroPhoto from '../../../../assets/hero_img.png'
-import navBarPerson from '../../../../assets/nav_bar (4).png'
-import cleanupTruck from '../../../../assets/recycling-van.svg'
+import fixiousLogo from '../../../../Assets/fixious-logo-primary.png'
+import fixiousReverseLogo from '../../../../Assets/fixious-logo-reverse.png'
+import heroPhoto from '../../../../Assets/hero_img.png'
+import navBarPerson from '../../../../Assets/nav_bar (4).png'
+import cleanupTruck from '../../../../Assets/recycling-van.svg'
+import stormDrainPhoto from '../../../../assets/05_waste_blocked_storm_drain.webp'
+import sanitationPhoto from '../../../../assets/01_sanitation_worker_clearing_blocked_drain.webp'
+import truckPhoto from '../../../../assets/04_waste_collection_truck_and_dumping.webp'
 import { createHeroPointerParallax, initLandingMotion } from './motion.js'
 import './PublicSite.css'
 
-function SplitWords({ text }) {
+function SplitWords({ text, accentWords = [] }) {
   const words = text.split(' ')
+  const accentWordSet = new Set(accentWords)
   return words.map((word, index) => (
     <Fragment key={`${word}-${index}`}>
       <span className="word-mask">
-        <span className="word-inner">{word}</span>
+        <span className={`word-inner${accentWordSet.has(word) ? ' word-inner--accent' : ''}`}>
+          {accentWordSet.has(word) && <span className="word-inner__marker" aria-hidden="true" />}
+          {word}
+        </span>
       </span>
       {index < words.length - 1 ? ' ' : ''}
     </Fragment>
@@ -42,6 +49,7 @@ function SiteHeader({ activeSection }) {
     activities: 'community',
     about: 'about',
     reporting: 'resources',
+    privacy: 'resources',
   }
   const selectedDestination = destinationBySection[activeSection] ?? 'home'
   const currentDestination = hoveredDestination ?? selectedDestination
@@ -222,7 +230,7 @@ function SiteHeader({ activeSection }) {
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" /><path d="m15.5 15.5 4.1 4.1" /></svg>
             )}
           </button>
-          <Link className="site-header__cta" to="/sign-in">Sign in <span aria-hidden="true">→</span></Link>
+          <Link className="site-header__cta" to="/sign-in">Sign in</Link>
         </div>
 
         <button
@@ -247,17 +255,39 @@ function BrandFooter({ showSectionLinks = true }) {
   return (
     <footer className="site-footer">
       <div className="site-footer__inner">
-        <Link className="brand-link brand-link--footer" to="/" aria-label="Fixious home">
-          <img src={fixiousReverseLogo} alt="Fixious" width="2472" height="558" />
-        </Link>
-        <p>Report local problems and find volunteer activities in Islamabad and Rawalpindi.</p>
-        {showSectionLinks && (
-          <nav className="footer-nav" aria-label="Footer navigation">
-            <a href="#reporting">Report a problem</a>
-            <a href="#activities">Volunteer activities</a>
-            <Link to="/sign-in">Sign in</Link>
-          </nav>
-        )}
+        <div className="site-footer__main">
+          <div className="site-footer__brand">
+            <Link className="brand-link brand-link--footer" to="/" aria-label="Fixious home">
+              <img src={fixiousReverseLogo} alt="Fixious" width="2472" height="558" />
+            </Link>
+            <p>Report local problems and find volunteer activities in Islamabad and Rawalpindi.</p>
+          </div>
+          {showSectionLinks && (
+            <nav className="footer-nav" aria-label="Footer navigation">
+              <div className="footer-nav__group">
+                <h2>Explore</h2>
+                <a href="#reporting">How it works</a>
+                <a href="#activities">Volunteer activities</a>
+              </div>
+              <div className="footer-nav__group">
+                <h2>Your Fixious</h2>
+                <Link to="/sign-in">Sign in</Link>
+                <Link to="/sign-in">Report a problem</Link>
+              </div>
+            </nav>
+          )}
+        </div>
+        <div className="site-footer__bottom">
+          <span>Fixious in Islamabad and Rawalpindi</span>
+          {showSectionLinks && (
+            <a className="footer-top-link" href="#home">
+              Back to top
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 16V4m0 0L5 9m5-5 5 5" />
+              </svg>
+            </a>
+          )}
+        </div>
       </div>
     </footer>
   )
@@ -265,18 +295,41 @@ function BrandFooter({ showSectionLinks = true }) {
 
 export function LandingPage() {
   const [activeSection, setActiveSection] = useState('')
-  const [heroImageReady, setHeroImageReady] = useState(false)
   const pageRef = useRef(null)
   const heroArtRef = useRef(null)
+  const pageScrollbarRef = useRef(null)
+  const pageScrollbarTrackRef = useRef(null)
+  const pageScrollbarThumbRef = useRef(null)
+  const scrollbarDragRef = useRef(null)
   const pointerHandlersRef = useRef({ onPointerMove: undefined, onPointerLeave: undefined })
 
   useEffect(() => {
-    const sections = ['home', 'about', 'reporting', 'activities']
+    const sections = ['home', 'about', 'reporting', 'activities', 'privacy']
       .map((id) => document.getElementById(id))
       .filter(Boolean)
 
     const updateActiveSection = () => {
-      const atPageEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+      const scrollRoot = document.scrollingElement ?? document.documentElement
+      const scrollRange = scrollRoot.scrollHeight - scrollRoot.clientHeight
+      const scrollProgress = scrollRange > 0 ? Math.min(1, Math.max(0, scrollRoot.scrollTop / scrollRange)) : 0
+      document.documentElement.style.setProperty('--page-scroll-progress', String(scrollProgress))
+
+      const scrollbar = pageScrollbarRef.current
+      const track = pageScrollbarTrackRef.current
+      const thumb = pageScrollbarThumbRef.current
+      if (scrollbar && track && thumb) {
+        const trackHeight = track.clientHeight
+        const thumbHeight = Math.min(trackHeight, Math.max(44, trackHeight * scrollRoot.clientHeight / scrollRoot.scrollHeight))
+        const thumbTravel = Math.max(0, trackHeight - thumbHeight)
+        const thumbScale = trackHeight > 0 ? thumbHeight / trackHeight : 1
+        thumb.style.transform = `translateY(${thumbTravel * scrollProgress}px) scaleY(${thumbScale})`
+        scrollbar.hidden = scrollRange <= 0
+        scrollbar.setAttribute('aria-disabled', String(scrollRange <= 0))
+        scrollbar.setAttribute('aria-valuenow', String(Math.round(scrollProgress * 100)))
+        scrollbar.setAttribute('aria-valuetext', `${Math.round(scrollProgress * 100)}% of page`)
+      }
+
+      const atPageEnd = scrollRoot.scrollTop + scrollRoot.clientHeight >= scrollRoot.scrollHeight - 2
       const currentSection = atPageEnd
         ? sections.at(-1)
         : sections.filter((section) => section.getBoundingClientRect().top <= 140).at(-1)
@@ -294,18 +347,105 @@ export function LandingPage() {
     }
   }, [])
 
+  const scrollFromPointer = (event, grabOffset) => {
+    const track = pageScrollbarTrackRef.current
+    const scrollRoot = document.scrollingElement ?? document.documentElement
+    if (!track) return
+
+    const trackRect = track.getBoundingClientRect()
+    const thumbHeight = pageScrollbarThumbRef.current?.getBoundingClientRect().height ?? 0
+    const thumbTravel = trackRect.height - thumbHeight
+    const scrollRange = scrollRoot.scrollHeight - scrollRoot.clientHeight
+    if (thumbTravel <= 0 || scrollRange <= 0) return
+
+    const thumbOffset = Math.min(thumbTravel, Math.max(0, event.clientY - trackRect.top - grabOffset))
+    scrollRoot.scrollTop = (thumbOffset / thumbTravel) * scrollRange
+  }
+
+  const handleScrollbarPointerDown = (event) => {
+    if (event.button !== 0) return
+    const thumb = pageScrollbarThumbRef.current
+    const thumbRect = thumb?.getBoundingClientRect()
+    const startedOnThumb = thumbRect && event.clientY >= thumbRect.top && event.clientY <= thumbRect.bottom
+    const grabOffset = startedOnThumb ? event.clientY - thumbRect.top : (thumbRect?.height ?? 44) / 2
+
+    scrollbarDragRef.current = { pointerId: event.pointerId, grabOffset }
+    event.currentTarget.dataset.dragging = 'true'
+    event.currentTarget.focus({ preventScroll: true })
+    event.currentTarget.setPointerCapture(event.pointerId)
+    scrollFromPointer(event, grabOffset)
+    event.preventDefault()
+  }
+
+  const handleScrollbarPointerMove = (event) => {
+    const drag = scrollbarDragRef.current
+    if (drag?.pointerId === event.pointerId) scrollFromPointer(event, drag.grabOffset)
+  }
+
+  const handleScrollbarPointerEnd = (event) => {
+    if (scrollbarDragRef.current?.pointerId !== event.pointerId) return
+    scrollbarDragRef.current = null
+    event.currentTarget.dataset.dragging = 'false'
+  }
+
+  const handleScrollbarKeyDown = (event) => {
+    const scrollRoot = document.scrollingElement ?? document.documentElement
+    const pageStep = scrollRoot.clientHeight * 0.85
+    let nextScrollTop
+
+    switch (event.key) {
+      case 'ArrowDown': nextScrollTop = scrollRoot.scrollTop + 48; break
+      case 'ArrowUp': nextScrollTop = scrollRoot.scrollTop - 48; break
+      case 'PageDown': nextScrollTop = scrollRoot.scrollTop + pageStep; break
+      case 'PageUp': nextScrollTop = scrollRoot.scrollTop - pageStep; break
+      case 'Home': nextScrollTop = 0; break
+      case 'End': nextScrollTop = scrollRoot.scrollHeight; break
+      default: return
+    }
+
+    event.preventDefault()
+    scrollRoot.scrollTop = nextScrollTop
+  }
+
   useLayoutEffect(() => {
-    if (!heroImageReady) return undefined
+    document.documentElement.classList.add('fixious-custom-scrollbar')
     const cleanupMotion = initLandingMotion(pageRef.current)
     pointerHandlersRef.current = createHeroPointerParallax(heroArtRef.current)
     return () => {
       cleanupMotion()
       pointerHandlersRef.current = { onPointerMove: undefined, onPointerLeave: undefined }
+      document.documentElement.classList.remove('fixious-custom-scrollbar')
     }
-  }, [heroImageReady])
+  }, [])
 
   return (
     <div ref={pageRef} className="landing-page">
+      <div className="page-scroll-indicator" aria-hidden="true">
+        <span className="page-scroll-indicator__fill" />
+      </div>
+      <div
+        ref={pageScrollbarRef}
+        className="page-scrollbar"
+        role="scrollbar"
+        aria-label="Page scroll position"
+        aria-controls="main-content"
+        aria-orientation="vertical"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+        aria-valuetext="0% of page"
+        tabIndex={0}
+        onKeyDown={handleScrollbarKeyDown}
+        onPointerDown={handleScrollbarPointerDown}
+        onPointerMove={handleScrollbarPointerMove}
+        onPointerUp={handleScrollbarPointerEnd}
+        onPointerCancel={handleScrollbarPointerEnd}
+        onLostPointerCapture={handleScrollbarPointerEnd}
+      >
+        <span ref={pageScrollbarTrackRef} className="page-scrollbar__track" aria-hidden="true">
+          <span ref={pageScrollbarThumbRef} className="page-scrollbar__thumb" />
+        </span>
+      </div>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <SiteHeader activeSection={activeSection} />
 
@@ -314,14 +454,14 @@ export function LandingPage() {
           <div className="hero-layout page-wrap">
             <div className="hero-copy">
               <h1 id="hero-title">
-                <SplitWords text="See a problem? Report it and check for updates." />
+                <SplitWords text="See a problem? Report it and check for updates." accentWords={['Report']} />
               </h1>
               <p id="about" className="hero-description">
                 Report local problems in Islamabad and Rawalpindi. Check for updates when responsible teams add them. Find volunteer activities posted by organizations approved by Fixious.
               </p>
               <div className="hero-actions">
                 <Link className="button button--primary" to="/sign-in">
-                  <span>Report a problem</span><span className="button__arrow" aria-hidden="true">→</span>
+                  <span>Report a problem</span>
                 </Link>
                 <a className="button button--text" href="#activities">Find volunteer activities</a>
               </div>
@@ -329,7 +469,7 @@ export function LandingPage() {
 
             <div
               ref={heroArtRef}
-              className={heroImageReady ? 'hero-art hero-art--ready' : 'hero-art'}
+              className="hero-art"
               onPointerMove={(event) => pointerHandlersRef.current.onPointerMove?.(event)}
               onPointerLeave={() => pointerHandlersRef.current.onPointerLeave?.()}
             >
@@ -349,8 +489,6 @@ export function LandingPage() {
                       height="1278"
                       fetchPriority="high"
                       decoding="async"
-                      onLoad={() => setHeroImageReady(true)}
-                      onError={() => setHeroImageReady(true)}
                     />
                   </div>
                 </div>
@@ -360,39 +498,206 @@ export function LandingPage() {
         </section>
 
         <section id="reporting" className="reporting-section" aria-labelledby="reporting-title">
-          <div className="page-wrap reporting-layout">
-            <div className="reporting-intro">
-              <h2 id="reporting-title">
-                <SplitWords text="Know what has happened to your report." />
-              </h2>
-              <p>
-                Responsible teams can review reports and add updates. Fixious shows the latest status recorded for each report.
-              </p>
+          {/* Organic top boundary — cream fades into forest */}
+          <svg className="reporting-section__boundary reporting-section__boundary--top" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 96 C240 24 480 0 720 8 C960 16 1200 72 1440 56 L1440 0 L0 0 Z" fill="var(--mist)" />
+          </svg>
+
+          {/* Topographic contour lines — Margalla Hills-inspired atmosphere */}
+          <svg className="reporting-topo" viewBox="0 0 1440 800" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+            <g fill="none" stroke="currentColor" strokeWidth="1" opacity="0.07">
+              <path d="M-80 680 C200 620 400 580 600 600 C800 620 1000 680 1200 640 C1320 616 1400 580 1520 600" />
+              <path d="M-80 620 C160 550 380 510 580 530 C780 550 980 620 1180 575 C1310 548 1400 510 1520 530" />
+              <path d="M-80 560 C140 480 360 440 560 460 C760 480 960 560 1160 510 C1300 480 1400 440 1520 460" />
+              <path d="M-80 500 C120 410 340 370 540 390 C740 410 940 500 1140 445 C1290 412 1400 370 1520 390" />
+              <path d="M-80 440 C100 340 320 300 520 320 C720 340 920 440 1120 380 C1280 344 1400 300 1520 320" />
+              <path d="M-80 380 C80 270 300 230 500 250 C700 270 900 380 1100 315 C1270 276 1400 230 1520 250" />
+              <path d="M-80 320 C60 200 280 160 480 180 C680 200 880 320 1080 250 C1260 208 1400 160 1520 180" />
+            </g>
+          </svg>
+
+          <div className="reporting-journey">
+            {/* Section header */}
+            <div className="page-wrap reporting-intro" id="resources">
+              <div className="reporting-intro__text">
+                <h2 id="reporting-title">
+                  <SplitWords text="Know what has happened to your report." />
+                </h2>
+                <p>
+                  Responsible teams can review reports and add updates. Fixious shows the latest status recorded for each report.
+                </p>
+              </div>
             </div>
-            <ol id="resources" className="reporting-steps">
-              <li>
-                <span className="reporting-step__number" aria-hidden="true">01</span>
-                <div>
-                  <h3>Describe the problem</h3>
-                  <p>Tell Fixious what you saw and where it happened.</p>
+
+            {/* Living route — the signature interaction */}
+            <div className="route-canvas" aria-hidden="true">
+              {/* Desktop Bézier route SVG */}
+              <svg className="route-svg route-svg--desktop" viewBox="0 0 1200 560" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="var(--amber)" stopOpacity="0.2" />
+                    <stop offset="50%" stopColor="var(--amber)" stopOpacity="1" />
+                    <stop offset="100%" stopColor="var(--amber)" stopOpacity="0.4" />
+                  </linearGradient>
+                </defs>
+                {/* Background contour — faint guide */}
+                <path
+                  className="route-track"
+                  d="M 60 160 C 120 100, 280 60, 420 120 C 560 180, 580 300, 600 300 C 620 300, 640 180, 780 140 C 920 100, 1060 160, 1140 220"
+                  fill="none"
+                  stroke="var(--amber)"
+                  strokeOpacity="0.12"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                {/* The active route — drawn by GSAP */}
+                <path
+                  className="route-path"
+                  d="M 60 160 C 120 100, 280 60, 420 120 C 560 180, 580 300, 600 300 C 620 300, 640 180, 780 140 C 920 100, 1060 160, 1140 220"
+                  fill="none"
+                  stroke="url(#routeGrad)"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                {/* Checkpoint circles */}
+                <circle className="route-checkpoint route-checkpoint--1" cx="60" cy="160" r="10" fill="var(--amber)" />
+                <circle className="route-checkpoint route-checkpoint--2" cx="600" cy="300" r="10" fill="var(--amber)" />
+                <circle className="route-checkpoint route-checkpoint--3" cx="1140" cy="220" r="10" fill="var(--amber)" />
+                {/* Checkpoint rings (animated on activate) */}
+                <circle className="route-ring route-ring--1" cx="60" cy="160" r="18" fill="none" stroke="var(--amber)" strokeWidth="1.5" strokeOpacity="0" />
+                <circle className="route-ring route-ring--2" cx="600" cy="300" r="18" fill="none" stroke="var(--amber)" strokeWidth="1.5" strokeOpacity="0" />
+                <circle className="route-ring route-ring--3" cx="1140" cy="220" r="18" fill="none" stroke="var(--amber)" strokeWidth="1.5" strokeOpacity="0" />
+              </svg>
+
+              {/* Mobile vertical route SVG */}
+              <svg className="route-svg route-svg--mobile" viewBox="0 0 120 760" preserveAspectRatio="none">
+                <path
+                  className="route-track"
+                  d="M 60 40 C 20 120, 100 220, 60 320 C 20 420, 100 520, 60 720"
+                  fill="none"
+                  stroke="var(--amber)"
+                  strokeOpacity="0.12"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                <path
+                  className="route-path route-path--mobile"
+                  d="M 60 40 C 20 120, 100 220, 60 320 C 20 420, 100 520, 60 720"
+                  fill="none"
+                  stroke="var(--amber)"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                <circle className="route-checkpoint route-checkpoint--1" cx="60" cy="40" r="8" fill="var(--amber)" />
+                <circle className="route-checkpoint route-checkpoint--2" cx="60" cy="320" r="8" fill="var(--amber)" />
+                <circle className="route-checkpoint route-checkpoint--3" cx="60" cy="720" r="8" fill="var(--amber)" />
+              </svg>
+            </div>
+
+            {/* Stage 01 — Describe the problem */}
+            <div className="journey-stage journey-stage--01" data-stage="1">
+              <div className="page-wrap journey-stage__inner">
+                <div className="journey-stage__photo-col">
+                  <div className="journey-photo-frame journey-photo-frame--blob-a">
+                    <div className="journey-photo-frame__inner">
+                      <img
+                        src={stormDrainPhoto}
+                        alt="Blocked storm drain overflowing with debris in an Islamabad neighbourhood."
+                        width="894"
+                        height="894"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                    <span className="journey-photo-frame__glow" aria-hidden="true" />
+                  </div>
                 </div>
-              </li>
-              <li>
-                <span className="reporting-step__number" aria-hidden="true">02</span>
-                <div>
-                  <h3>Review and next steps</h3>
-                  <p>When a report is reviewed, the team records what happens next.</p>
+                <div className="journey-stage__copy-col">
+                  <div className="journey-stage__checkpoint" aria-hidden="true">
+                    <span className="journey-checkpoint__dot" />
+                    <span className="journey-checkpoint__label">01</span>
+                  </div>
+                  <h3 className="journey-stage__heading">Describe the problem</h3>
+                  <p className="journey-stage__body">Tell Fixious what you saw and where it happened.</p>
+                  <div className="journey-stage__status journey-stage__status--pending" aria-label="Stage status: Submitted">
+                    <span className="journey-status__dot" />
+                    <span>Submitted</span>
+                  </div>
                 </div>
-              </li>
-              <li>
-                <span className="reporting-step__number" aria-hidden="true">03</span>
-                <div>
-                  <h3>Follow updates</h3>
-                  <p>Check the latest status and notes recorded for the report.</p>
+              </div>
+            </div>
+
+            {/* Stage 02 — Review and next steps */}
+            <div className="journey-stage journey-stage--02" data-stage="2">
+              <div className="page-wrap journey-stage__inner journey-stage__inner--reversed">
+                <div className="journey-stage__photo-col">
+                  <div className="journey-photo-frame journey-photo-frame--blob-b">
+                    <div className="journey-photo-frame__inner">
+                      <img
+                        src={sanitationPhoto}
+                        alt="Sanitation worker clearing a blocked drain on a wet street in Rawalpindi."
+                        width="1456"
+                        height="816"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                    <span className="journey-photo-frame__glow" aria-hidden="true" />
+                  </div>
                 </div>
-              </li>
-            </ol>
+                <div className="journey-stage__copy-col">
+                  <div className="journey-stage__checkpoint" aria-hidden="true">
+                    <span className="journey-checkpoint__dot" />
+                    <span className="journey-checkpoint__label">02</span>
+                  </div>
+                  <h3 className="journey-stage__heading">Review and next steps</h3>
+                  <p className="journey-stage__body">When a report is reviewed, the responsible team records what happens next.</p>
+                  <div className="journey-stage__status journey-stage__status--review" aria-label="Stage status: Under review">
+                    <span className="journey-status__dot" />
+                    <span>Under review</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Stage 03 — Follow updates */}
+            <div className="journey-stage journey-stage--03" data-stage="3">
+              <div className="page-wrap journey-stage__inner">
+                <div className="journey-stage__photo-col">
+                  <div className="journey-photo-frame journey-photo-frame--blob-c">
+                    <div className="journey-photo-frame__inner">
+                      <img
+                        src={truckPhoto}
+                        alt="Municipal waste collection truck at a site in Islamabad."
+                        width="894"
+                        height="894"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                    <span className="journey-photo-frame__glow" aria-hidden="true" />
+                  </div>
+                </div>
+                <div className="journey-stage__copy-col">
+                  <div className="journey-stage__checkpoint" aria-hidden="true">
+                    <span className="journey-checkpoint__dot" />
+                    <span className="journey-checkpoint__label">03</span>
+                  </div>
+                  <h3 className="journey-stage__heading">Follow updates</h3>
+                  <p className="journey-stage__body">Check the latest status and notes recorded for your report.</p>
+                  <div className="journey-stage__status journey-stage__status--updated" aria-label="Stage status: Update recorded">
+                    <span className="journey-status__dot" />
+                    <span>Update recorded</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
+
+          {/* Organic bottom boundary — forest fades into mist */}
+          <svg className="reporting-section__boundary reporting-section__boundary--bottom" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 0 C240 72 480 96 720 88 C960 80 1200 24 1440 40 L1440 96 L0 96 Z" fill="var(--mist)" />
+          </svg>
         </section>
 
         <section id="activities" className="activities-section" aria-labelledby="activities-title">
@@ -411,6 +716,13 @@ export function LandingPage() {
                 The organization reviews each request. Your place is confirmed only after it is approved and space is available.
               </p>
             </div>
+          </div>
+        </section>
+
+        <section id="privacy" className="privacy-section" aria-labelledby="privacy-title">
+          <div className="page-wrap privacy-layout">
+            <h2 id="privacy-title">Public reports keep personal details private.</h2>
+            <p>Report views never show a reporter’s identity or contact details. Updates stay focused on the issue and information recorded by responsible teams.</p>
           </div>
         </section>
       </main>

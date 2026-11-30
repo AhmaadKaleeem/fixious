@@ -31,11 +31,15 @@ export function initLandingMotion(rootElement) {
 
   let orbitObserver = null
   let onVisibilityChange = null
+  let heroImageElement = null
+  let onHeroImageLoad = null
+  let heroImageTween = null
   const ctx = gsap.context(() => {
     const heroSection = rootElement.querySelector('.hero-section')
     const reportingSection = rootElement.querySelector('.reporting-section')
     const activitiesSection = rootElement.querySelector('.activities-section')
     const footerInner = rootElement.querySelector('.site-footer__inner')
+    heroImageElement = rootElement.querySelector('.hero-art__photo')
 
     // 1. Hero Entrance Choreography (Header + Typography + Illustration)
     const heroTl = gsap.timeline({
@@ -44,83 +48,121 @@ export function initLandingMotion(rootElement) {
 
     heroTl
       .from('.site-header__inner', {
-        y: -14,
-        opacity: 0,
-        duration: 0.52,
-        clearProps: 'transform,opacity',
+        y: -22,
+        duration: 0.62,
+        clearProps: 'transform',
       })
       .from(
         '.hero-copy .word-inner',
         {
-          yPercent: 112,
-          duration: 0.76,
+          y: 18,
+          rotationX: -10,
+          transformOrigin: '50% 100%',
+          duration: 0.62,
           ease: MOTION.easeOutExpo,
-          stagger: MOTION.staggerWord,
+          stagger: 0.046,
           clearProps: 'transform',
         },
-        0.08,
+        0.04,
+      )
+      .from(
+        '.hero-copy .word-inner__marker',
+        {
+          scaleX: 0,
+          duration: 0.44,
+          ease: MOTION.easeOutExpo,
+          clearProps: 'transform',
+        },
+        0.58,
       )
       .from(
         '.hero-description',
         {
           y: 18,
-          opacity: 0,
-          duration: MOTION.durBase,
-          clearProps: 'transform,opacity',
+          duration: 0.58,
+          clearProps: 'transform',
         },
-        0.28,
+        0.34,
       )
       .from(
         '.hero-actions .button',
         {
           y: 14,
-          opacity: 0,
+          scale: 0.96,
           duration: 0.5,
-          stagger: 0.09,
-          clearProps: 'transform,opacity',
+          stagger: 0.11,
+          clearProps: 'transform',
         },
-        0.4,
+        0.52,
       )
-      .from(
-        '.hero-art__circle',
+
+    // Establish the Amber civic marker, then trace its route while the photo loads.
+    gsap.from('.hero-art__circle', {
+      scale: 0.62,
+      rotation: -12,
+      opacity: 0,
+      duration: 1.2,
+      ease: MOTION.easeOutExpo,
+      clearProps: 'transform,opacity',
+    })
+
+    gsap.fromTo(
+      '.hero-art__ring circle',
+      { strokeDashoffset: 308, rotation: -32, transformOrigin: '50% 50%' },
+      {
+        strokeDashoffset: 0,
+        rotation: 0,
+        duration: 1.6,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        delay: 0.12,
+      },
+    )
+
+    onHeroImageLoad = () => {
+      if (!heroImageElement || heroImageTween) return
+      heroImageTween = gsap.fromTo(
+        heroImageElement,
         {
-          scale: 0.8,
+          yPercent: 16,
+          z: -72,
+          rotationY: 9,
+          rotationX: 4,
+          scale: 1.1,
           opacity: 0,
-          duration: 0.9,
-          clearProps: 'transform,opacity',
+          clipPath: 'inset(24% 0% 76% 0%)',
+          transformOrigin: '50% 56%',
         },
-        0.06,
-      )
-      .from(
-        '.hero-art__photo',
         {
-          yPercent: 8,
-          scale: 0.92,
-          opacity: 0,
-          duration: 0.95,
-          clearProps: 'transform,opacity',
+          yPercent: 0,
+          z: 0,
+          rotationY: 0,
+          rotationX: 0,
+          scale: 1,
+          opacity: 1,
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 1.35,
+          ease: MOTION.easeOutExpo,
+          clearProps: 'transform,opacity,clipPath',
+          onComplete: () => { heroImageTween = null },
         },
-        0.16,
       )
-      .fromTo(
-        '.hero-art__ring circle',
-        { strokeDashoffset: 308 },
-        {
-          strokeDashoffset: 0,
-          duration: 1.25,
-          ease: 'power2.out',
-        },
-        0.22,
-      )
-      .from(
-        '.hero-art__orbiting-dot',
-        {
-          opacity: 0,
-          duration: 0.45,
-          clearProps: 'opacity',
-        },
-        0.55,
-      )
+    }
+
+    if (heroImageElement?.complete && heroImageElement.naturalWidth > 0) {
+      onHeroImageLoad()
+    } else {
+      heroImageElement?.addEventListener('load', onHeroImageLoad, { once: true })
+    }
+
+    gsap.from('.hero-art__orbiting-dot', {
+      opacity: 0,
+      scale: 0.72,
+      duration: 0.72,
+      delay: 0.48,
+      ease: MOTION.easeSmooth,
+      clearProps: 'opacity,transform',
+    })
 
     // Restrained continuous orbital accent
     const orbit = gsap.to('.hero-art__orbiting-dot', {
@@ -146,7 +188,7 @@ export function initLandingMotion(rootElement) {
     }
     document.addEventListener('visibilitychange', onVisibilityChange)
 
-    // 2. Hero-to-Reporting 3D Spatial Transition (Highest Priority)
+    // 2. Hero-to-Reporting portal transition, carried by the shared Amber circle.
     if (heroSection && reportingSection) {
       // Layer separation as hero recedes in 3D space
       gsap
@@ -161,19 +203,22 @@ export function initLandingMotion(rootElement) {
         .to(
           '.hero-copy',
           {
-            y: -32,
-            z: -72,
-            scale: 0.94,
-            opacity: 0.34,
+            y: -58,
+            z: -110,
+            rotationX: -5,
+            scale: 0.9,
+            opacity: 0.04,
             ease: 'none',
           },
           0,
         )
         .to(
-          '.hero-art__circle, .hero-art__ring, .hero-art__orbiting-dot',
+          '.hero-art__circle',
           {
-            y: -44,
-            scale: 0.94,
+            y: -58,
+            z: -24,
+            scale: 1.1,
+            rotation: 10,
             ease: 'none',
           },
           0,
@@ -181,41 +226,45 @@ export function initLandingMotion(rootElement) {
         .to(
           '.hero-art__scroll-layer',
           {
-            y: -18,
-            scale: 1.035,
+            y: -72,
+            z: 56,
+            scale: 1.12,
             ease: 'none',
           },
           0,
         )
-
-      // Reporting environment architectural portal expansion
-      gsap.fromTo(
-        reportingSection,
-        {
-          clipPath: 'inset(8% 3% 0% 3% round 36px 36px 0px 0px)',
-        },
-        {
-          clipPath: 'inset(0% 0% 0% 0% round 0px)',
+        .to('.hero-art__ring', {
+          y: -82,
+          scale: 1.14,
+          rotation: 22,
           ease: 'none',
-          scrollTrigger: {
-            trigger: reportingSection,
-            start: 'top 100%',
-            end: 'top 24%',
-            scrub: 0.65,
-          },
-        },
-      )
+        }, 0)
 
-      gsap.from('.reporting-layout', {
-        y: 36,
-        ease: 'none',
+      // The Forest section opens from the hero art's upper-right horizon. The
+      // content enters on the same timeline after the mask has started to open.
+      const portalTl = gsap.timeline({
         scrollTrigger: {
+          id: 'hero-to-reporting-portal',
           trigger: reportingSection,
           start: 'top 100%',
-          end: 'top 30%',
+          end: 'top 32%',
           scrub: 0.65,
         },
       })
+
+      portalTl
+        .fromTo(
+          reportingSection,
+          { clipPath: 'ellipse(0% 0% at 72% 0%)' },
+          { clipPath: 'ellipse(150% 170% at 72% 0%)', duration: 1, ease: 'none' },
+          0,
+        )
+        .fromTo(
+          '.reporting-layout',
+          { y: 52, z: -36, scale: 0.97 },
+          { y: 0, z: 0, scale: 1, duration: 0.82, ease: 'none' },
+          0.12,
+        )
 
       // 3. Reporting Section Content Choreography
       const reportingTl = gsap.timeline({
@@ -228,8 +277,10 @@ export function initLandingMotion(rootElement) {
 
       reportingTl
         .from('.reporting-intro .word-inner', {
-          yPercent: 112,
-          duration: 0.72,
+          y: 16,
+          rotationX: -8,
+          transformOrigin: '50% 100%',
+          duration: 0.64,
           ease: MOTION.easeOutExpo,
           stagger: MOTION.staggerWord,
           clearProps: 'transform',
@@ -238,22 +289,21 @@ export function initLandingMotion(rootElement) {
           '.reporting-intro p',
           {
             y: 16,
-            opacity: 0.25,
             duration: 0.6,
             ease: MOTION.easeSmooth,
-            clearProps: 'transform,opacity',
+            clearProps: 'transform',
           },
           0.18,
         )
         .from(
           '.reporting-steps li',
           {
-            y: 22,
-            opacity: 0.25,
-            duration: 0.58,
+            x: -28,
+            y: 10,
+            duration: 0.64,
             ease: MOTION.easeSmooth,
             stagger: MOTION.staggerRow,
-            clearProps: 'transform,opacity',
+            clearProps: 'transform',
           },
           0.22,
         )
@@ -271,8 +321,10 @@ export function initLandingMotion(rootElement) {
 
       activitiesTl
         .from('#activities-title .word-inner', {
-          yPercent: 112,
-          duration: 0.7,
+          y: 16,
+          rotationX: -8,
+          transformOrigin: '50% 100%',
+          duration: 0.64,
           ease: MOTION.easeOutExpo,
           stagger: MOTION.staggerWord,
           clearProps: 'transform',
@@ -281,21 +333,20 @@ export function initLandingMotion(rootElement) {
           '.activities-layout > div:first-child p',
           {
             y: 16,
-            opacity: 0.25,
             duration: 0.58,
             ease: MOTION.easeSmooth,
-            clearProps: 'transform,opacity',
+            clearProps: 'transform',
           },
           0.16,
         )
         .from(
           '.activities-note',
           {
-            y: 22,
-            opacity: 0.25,
-            duration: 0.64,
+            x: 36,
+            y: 8,
+            duration: 0.72,
             ease: MOTION.easeSmooth,
-            clearProps: 'transform,opacity',
+            clearProps: 'transform',
           },
           0.22,
         )
@@ -305,10 +356,9 @@ export function initLandingMotion(rootElement) {
     if (footerInner) {
       gsap.from(footerInner, {
         y: 16,
-        opacity: 0.35,
         duration: 0.55,
         ease: MOTION.easeSmooth,
-        clearProps: 'transform,opacity',
+        clearProps: 'transform',
         scrollTrigger: {
           trigger: '.site-footer',
           start: 'top 95%',
@@ -321,6 +371,8 @@ export function initLandingMotion(rootElement) {
   return () => {
     if (onVisibilityChange) document.removeEventListener('visibilitychange', onVisibilityChange)
     orbitObserver?.disconnect()
+    heroImageElement?.removeEventListener('load', onHeroImageLoad)
+    heroImageTween?.kill()
     ctx.revert()
   }
 }
@@ -358,17 +410,17 @@ export function createHeroPointerParallax(heroArtElement) {
 
   const onPointerMove = (event) => {
     const bounds = event.currentTarget.getBoundingClientRect()
-    const nx = ((event.clientX - bounds.left) / bounds.width) * 2 - 1
-    const ny = ((event.clientY - bounds.top) / bounds.height) * 2 - 1
+    const nx = gsap.utils.clamp(-1, 1, ((event.clientX - bounds.left) / bounds.width) * 2 - 1)
+    const ny = gsap.utils.clamp(-1, 1, ((event.clientY - bounds.top) / bounds.height) * 2 - 1)
 
-    fgX(nx * 12)
-    fgY(ny * 12)
-    fgRx(ny * -5.5)
-    fgRy(nx * 5.5)
+    fgX(nx * 18)
+    fgY(ny * 16)
+    fgRx(ny * -7)
+    fgRy(nx * 8)
 
     if (bgX && bgY) {
-      bgX(nx * -7)
-      bgY(ny * -7)
+      bgX(nx * -9)
+      bgY(ny * -9)
     }
   }
 

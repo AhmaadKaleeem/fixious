@@ -2,6 +2,13 @@
 
 **Status:** Landing page reviewed in-browser on 2026-11-30. The approved design contract remains a starting baseline for unbuilt product screens.
 
+## V1 checkpoint
+
+The current V1 preserves the existing Fixious hero, branded navigation, scrollbar
+control, footer, and three-stage civic reporting journey with supplied photography.
+Scroll-synchronized route drawing, sequential checkpoint activation, and pinned
+desktop storytelling remain follow-up work after V1 review.
+
 ## Locked identity and product truth
 
 - Preserve the supplied Fixious logo and exact Forest/Deep/Amber/Mist tokens.
@@ -27,6 +34,10 @@ The approved layout families, type and spacing values, gutters, widths, navigati
 - A controlled Chromium run at 390×844 with reduced motion enabled verified the mobile menu's open state, Escape close, reopen, and section-link close. The toggle label and `aria-expanded` state matched the dialog after each step; the browser reported no page errors.
 - The landing entrance now coordinates a brief navigation arrival, headline reveal, supporting copy, staggered actions, and the circle/photo overlap. The photo and circle entrance starts when the supplied image is ready. The sequence runs only when reduced motion is not requested; page content remains visible before it begins.
 - Browser capture showed no page errors. The only console message was React's development-tools suggestion.
+- A follow-up polish highlights only the hero verb “Report” with a narrow Amber marker and Forest text; it adds a key 10% accent without setting the whole heading in Amber. The active navigation underline uses Forest, while the route artwork retains Amber. The expanded compact menu now has a fine divider, the search control has visible keyboard focus, and the menu glyph animates with transforms only.
+- The native document scrollbar remains hidden across browser engines without disabling document scrolling. Fine-pointer desktop layouts expose a 24px keyboard-focusable scrollbar hit area with a slim Amber thumb; track clicks and `End` keyboard navigation were observed moving to the page end. The mobile layout omits that control and preserves the browser's touch-scroll path. The non-interactive 3px top line still indicates document progress.
+- The browser tab declares 16px and 32px Fixious favicons plus an Apple touch icon; all declared assets returned HTTP 200 in the local app. Chromium captures at 320, 375, 480, 768, 1024, 1280 and 1440px showed no page errors; the custom scrollbar appears at desktop breakpoints and stays out of the mobile accessibility tree.
+- Following “How it works” at 1440×900 initially placed its heading beneath the sticky navigation. A desktop-only scroll margin now clears the heading below the navigation; a repeat capture confirmed the title is visible and showed no page errors.
 
 ## Implementation evidence still needed
 

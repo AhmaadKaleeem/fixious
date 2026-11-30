@@ -33,6 +33,8 @@ These local availability details are not guaranteed on a clean clone. `skills-lo
 | Task | Reach for |
 |---|---|
 | UI design, frontend behavior, accessibility | `impeccable`, then `frontend-ui-engineering` or `accessibility-engineering` as needed. Keep the approved identity and open decisions in view. |
+| GSAP motion | Read `.agents/skills/gsap-core/SKILL.md`; add `gsap-timeline`, `gsap-scrolltrigger`, `gsap-react`, `gsap-utils`, or `gsap-performance` when that API is involved. Use `gsap-utils` for GSAP helper utilities, not as a substitute for core or ScrollTrigger guidance. |
+| Three.js animation | Read `.agents/skills/threejs-animation/SKILL.md` and the relevant `threejs-*` guides for rendering, interaction, assets, and performance. Confirm the package is available before writing Three.js code; the frontend currently uses GSAP/ScrollTrigger and does not declare Three.js. |
 | Backend/API boundaries | `api-and-interface-design`, `incremental-implementation`, or `source-driven-development` when framework facts need checking. |
 | Database/security implementation | `security-and-hardening`; use `security-audit` for a focused security review or explicitly requested full audit. |
 | Tests | `test-driven-development` when test-first work is requested; use `browser-testing-with-devtools` for a browser workflow. |
