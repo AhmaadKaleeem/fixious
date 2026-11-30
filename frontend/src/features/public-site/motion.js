@@ -6,12 +6,6 @@ gsap.registerPlugin(ScrollTrigger)
 export const MOTION = {
   easeOutExpo: 'power4.out',
   easeSmooth: 'power3.out',
-  easeInOut: 'power2.inOut',
-  durFast: 0.38,
-  durBase: 0.68,
-  durSlow: 1.0,
-  staggerWord: 0.045,
-  staggerRow: 0.11,
 }
 
 export function prefersReducedMotion() {
@@ -37,8 +31,6 @@ export function initLandingMotion(rootElement) {
   const ctx = gsap.context(() => {
     const heroSection = rootElement.querySelector('.hero-section')
     const reportingSection = rootElement.querySelector('.reporting-section')
-    const activitiesSection = rootElement.querySelector('.activities-section')
-    const footerInner = rootElement.querySelector('.site-footer__inner')
     heroImageElement = rootElement.querySelector('.hero-art__photo')
 
     // 1. Hero Entrance Choreography (Header + Typography + Illustration)
@@ -240,139 +232,247 @@ export function initLandingMotion(rootElement) {
           ease: 'none',
         }, 0)
 
-      // The Forest section opens from the hero art's upper-right horizon. The
-      // content enters on the same timeline after the mask has started to open.
-      const portalTl = gsap.timeline({
+    }
+
+  }, rootElement)
+
+  const storyMatchMedia = gsap.matchMedia()
+  storyMatchMedia.add(
+    {
+      desktop: '(min-width: 640px)',
+      mobile: '(max-width: 639px)',
+    },
+    ({ conditions }) => {
+      const reportingSection = rootElement.querySelector('.reporting-section')
+      if (!reportingSection) return
+      const sectionEdge = rootElement.querySelector('.reporting-section__edge-shape')
+      const reportingRoute = conditions.desktop
+        ? rootElement.querySelector('.reporting-route__progress')
+        : null
+      const reportingJourney = rootElement.querySelector('.reporting-journey')
+      const reportingSteps = gsap.utils.toArray('.reporting-steps li', rootElement)
+      const reportingImages = gsap.utils.toArray('.reporting-step__photo img', rootElement)
+      const reportingHeadingWords = gsap.utils.toArray('#reporting-title .word-inner', rootElement)
+      const routeTrack = reportingRoute
+      const routeTrackLength = routeTrack?.getTotalLength() ?? 0
+      const routeTraveller = conditions.desktop
+        ? rootElement.querySelector('.reporting-route__traveller')
+        : null
+      const checkpointStops = [0.166, 0.5, 0.834]
+      const routeDrawStart = 0.16
+      const routeDrawLength = 0.82
+      let scrollProgress = 0
+      let pointerStep = null
+      let travellerTween = null
+      const pointerListeners = []
+
+      const setActiveStep = (progress) => {
+        const activeIndex = progress >= 0.99
+          ? reportingSteps.length - 1
+          : Math.min(reportingSteps.length - 1, Math.floor(progress * reportingSteps.length))
+
+        reportingSteps.forEach((step, index) => {
+          step.dataset.routeState = index < activeIndex
+            ? 'completed'
+            : index === activeIndex ? 'active' : 'upcoming'
+        })
+      }
+
+      const moveTraveller = (progress, animated = false) => {
+        if (!routeTrack || !routeTraveller || !routeTrackLength) return
+        const point = routeTrack.getPointAtLength(routeTrackLength * gsap.utils.clamp(0, 1, progress))
+        const vars = { attr: { cx: point.x, cy: point.y } }
+        travellerTween?.kill()
+        if (animated) {
+          travellerTween = gsap.to(routeTraveller, { ...vars, duration: 0.24, ease: 'power2.out', overwrite: true })
+        } else {
+          gsap.set(routeTraveller, vars)
+        }
+      }
+
+      setActiveStep(0)
+
+      const onPointerEnterStep = (index) => {
+        pointerStep = index
+        setActiveStep(checkpointStops[index])
+        moveTraveller(checkpointStops[index], true)
+      }
+      const onPointerLeaveJourney = () => {
+        pointerStep = null
+        setActiveStep(scrollProgress)
+        moveTraveller(scrollProgress, true)
+      }
+
+      const canUseCursor = conditions.desktop
+        && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+      if (canUseCursor && reportingJourney) {
+        reportingSteps.forEach((step, index) => {
+          const handler = () => onPointerEnterStep(index)
+          step.addEventListener('pointerenter', handler)
+          pointerListeners.push([step, handler])
+        })
+        reportingJourney.addEventListener('pointerleave', onPointerLeaveJourney)
+      }
+
+      const storyTl = gsap.timeline({
         scrollTrigger: {
-          id: 'hero-to-reporting-portal',
+          id: 'hero-to-reporting-story',
           trigger: reportingSection,
-          start: 'top 100%',
-          end: 'top 32%',
-          scrub: 0.65,
+          start: 'top 96%',
+          end: 'top 22%',
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            scrollProgress = gsap.utils.clamp(0, 1, (self.progress - routeDrawStart) / routeDrawLength)
+            if (pointerStep === null) {
+              setActiveStep(scrollProgress)
+              moveTraveller(scrollProgress)
+            }
+          },
+          onRefresh: (self) => {
+            scrollProgress = gsap.utils.clamp(0, 1, (self.progress - routeDrawStart) / routeDrawLength)
+            if (pointerStep === null) {
+              setActiveStep(scrollProgress)
+              moveTraveller(scrollProgress)
+            }
+          },
         },
       })
 
-      portalTl
-        .fromTo(
-          reportingSection,
-          { clipPath: 'ellipse(0% 0% at 72% 0%)' },
-          { clipPath: 'ellipse(150% 170% at 72% 0%)', duration: 1, ease: 'none' },
+      if (sectionEdge) {
+        storyTl.fromTo(
+          sectionEdge,
+          { attr: { d: sectionEdge.dataset.closed } },
+          { attr: { d: sectionEdge.getAttribute('d') }, duration: 1, ease: 'none' },
           0,
         )
-        .fromTo(
-          '.reporting-layout',
-          { y: 52, z: -36, scale: 0.97 },
-          { y: 0, z: 0, scale: 1, duration: 0.82, ease: 'none' },
-          0.12,
-        )
+      }
 
-      // 3. Reporting Section Content Choreography
-      const reportingTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: reportingSection,
-          start: 'top 78%',
-          once: true,
-        },
+      storyTl.fromTo(
+        reportingHeadingWords,
+        { yPercent: 70, opacity: 0.25 },
+        { yPercent: 0, opacity: 1, duration: 0.32, stagger: 0.035, ease: 'power2.out' },
+        0.08,
+      )
+
+      if (reportingRoute) {
+        storyTl.fromTo(reportingRoute, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: routeDrawLength, ease: 'none' }, routeDrawStart)
+      }
+
+      reportingImages.forEach((image, index) => {
+        const imageRevealStart = routeDrawStart + routeDrawLength * checkpointStops[index]
+        storyTl.fromTo(
+          image,
+          { clipPath: 'inset(100% 0% 0% 0%)' },
+          { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.12, ease: 'none' },
+          imageRevealStart,
+        )
       })
 
-      reportingTl
-        .from('.reporting-intro .word-inner', {
-          y: 16,
-          rotationX: -8,
-          transformOrigin: '50% 100%',
-          duration: 0.64,
-          ease: MOTION.easeOutExpo,
-          stagger: MOTION.staggerWord,
-          clearProps: 'transform',
-        })
-        .from(
-          '.reporting-intro p',
-          {
-            y: 16,
-            duration: 0.6,
-            ease: MOTION.easeSmooth,
-            clearProps: 'transform',
-          },
-          0.18,
-        )
-        .from(
-          '.reporting-steps li',
-          {
-            x: -28,
-            y: 10,
-            duration: 0.64,
-            ease: MOTION.easeSmooth,
-            stagger: MOTION.staggerRow,
-            clearProps: 'transform',
-          },
-          0.22,
-        )
-    }
+      if (conditions.mobile) {
+        const mobileConnectors = gsap.utils.toArray('.reporting-step__connector path', rootElement)
+        storyTl.fromTo(mobileConnectors, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.72, stagger: 0.14, ease: 'none' }, 0.18)
+      }
 
-    // 4. Activities Section Choreography
-    if (activitiesSection) {
-      const activitiesTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: activitiesSection,
-          start: 'top 80%',
-          once: true,
-        },
-      })
-
-      activitiesTl
-        .from('#activities-title .word-inner', {
-          y: 16,
-          rotationX: -8,
-          transformOrigin: '50% 100%',
-          duration: 0.64,
-          ease: MOTION.easeOutExpo,
-          stagger: MOTION.staggerWord,
-          clearProps: 'transform',
-        })
-        .from(
-          '.activities-layout > div:first-child p',
+      const reportSheet = rootElement.querySelector('.report-callout-sheet')
+      if (reportSheet) {
+        gsap.fromTo(
+          reportSheet,
+          { clipPath: 'inset(0 0 82% 0)', rotationX: conditions.desktop ? 7 : 0, y: 14 },
           {
-            y: 16,
-            duration: 0.58,
-            ease: MOTION.easeSmooth,
-            clearProps: 'transform',
+            clipPath: 'inset(0 0 0% 0)',
+            rotationX: 0,
+            y: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: reportSheet,
+              start: 'top bottom',
+              end: 'top 38%',
+              scrub: 0.55,
+              invalidateOnRefresh: true,
+            },
           },
-          0.16,
         )
-        .from(
-          '.activities-note',
+      }
+
+      const civicRoles = rootElement.querySelector('.civic-roles-section')
+      const civicRoleRows = gsap.utils.toArray('.civic-roles-list li', rootElement)
+      const civicRoleWords = gsap.utils.toArray('#civic-roles-title .word-inner', rootElement)
+      if (civicRoles && civicRoleRows.length) {
+        const rolesTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: civicRoles,
+            start: 'top 82%',
+            end: 'top 32%',
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+          },
+        })
+        rolesTl.fromTo(
+          civicRoleWords,
+          { rotationX: -48, yPercent: 42, transformOrigin: '50% 100%' },
+          { rotationX: 0, yPercent: 0, duration: 0.35, stagger: 0.04, ease: 'power2.out' },
+          0,
+        )
+        rolesTl.fromTo(
+          civicRoleRows,
+          { clipPath: 'inset(0 100% 0 0)', rotationY: conditions.desktop ? -8 : 0, transformOrigin: '0% 50%' },
+          { clipPath: 'inset(0 0% 0 0)', rotationY: 0, duration: 0.56, stagger: 0.12, ease: 'power2.out' },
+          0.14,
+        )
+      }
+
+      const activitySection = rootElement.querySelector('.activities-section')
+      const activityNote = rootElement.querySelector('.activities-note')
+      const activityWords = gsap.utils.toArray('#activities-title .word-inner', rootElement)
+      if (activitySection && activityWords.length) {
+        gsap.fromTo(
+          activityWords,
+          { rotationX: -72, yPercent: 38, transformOrigin: '50% 100%' },
           {
-            x: 36,
-            y: 8,
+            rotationX: 0,
+            yPercent: 0,
             duration: 0.72,
-            ease: MOTION.easeSmooth,
-            clearProps: 'transform',
+            stagger: 0.055,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: activitySection,
+              start: 'top 78%',
+              toggleActions: 'play none none reverse',
+            },
           },
-          0.22,
         )
-    }
+        gsap.fromTo(
+          activityNote,
+          { clipPath: 'inset(0 0 0 100%)', rotationY: conditions.desktop ? 5 : 0, transformOrigin: '100% 50%' },
+          {
+            clipPath: 'inset(0 0 0 0%)',
+            rotationY: 0,
+            duration: 0.75,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: activitySection,
+              start: 'top 72%',
+              toggleActions: 'play none none reverse',
+            },
+          },
+        )
+      }
 
-    // 5. Footer subtle arrival
-    if (footerInner) {
-      gsap.from(footerInner, {
-        y: 16,
-        duration: 0.55,
-        ease: MOTION.easeSmooth,
-        clearProps: 'transform',
-        scrollTrigger: {
-          trigger: '.site-footer',
-          start: 'top 95%',
-          once: true,
-        },
-      })
-    }
-  }, rootElement)
+      return () => {
+        pointerListeners.forEach(([step, handler]) => step.removeEventListener('pointerenter', handler))
+        reportingJourney?.removeEventListener('pointerleave', onPointerLeaveJourney)
+        travellerTween?.kill()
+      }
+    },
+  )
 
   return () => {
     if (onVisibilityChange) document.removeEventListener('visibilitychange', onVisibilityChange)
     orbitObserver?.disconnect()
     heroImageElement?.removeEventListener('load', onHeroImageLoad)
     heroImageTween?.kill()
+    storyMatchMedia.revert()
     ctx.revert()
   }
 }

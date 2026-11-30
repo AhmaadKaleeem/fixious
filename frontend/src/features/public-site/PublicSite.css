@@ -829,33 +829,54 @@
 .reporting-section {
   position: relative;
   z-index: 3;
-  perspective: 1100px;
-  padding-block: 104px 112px;
+  isolation: isolate;
+  margin-top: -72px;
+  padding-block: 128px 108px;
   background: var(--forest);
   color: var(--text-on-dark);
-  clip-path: url(#reporting-section-open);
 }
 
 .reporting-open-defs {
-  position: fixed;
+  position: absolute;
   width: 0;
   height: 0;
   overflow: hidden;
   pointer-events: none;
 }
 
+.reporting-section__edge {
+  position: absolute;
+  z-index: 0;
+  top: -89px;
+  left: 0;
+  width: 100%;
+  height: 90px;
+  overflow: visible;
+  fill: var(--forest);
+  pointer-events: none;
+}
+
+.reporting-section__edge-shape {
+  fill: var(--forest);
+}
+
 @media (min-width: 1200px) {
-  /* Keep the reporting introduction clear of the sticky desktop navigation. */
-  .reporting-intro[id='resources'] {
-    scroll-margin-top: 168px;
-  }
+  .reporting-intro[id='resources'] { scroll-margin-top: 168px; }
 }
 
 .reporting-layout {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(240px, 0.78fr) minmax(0, 1.22fr);
-  align-items: start;
-  gap: clamp(48px, 9vw, 128px);
+  grid-template-columns: minmax(230px, 0.72fr) minmax(0, 2fr);
+  align-items: center;
+  gap: clamp(40px, 6.5vw, 92px);
+}
+
+.reporting-intro {
+  position: relative;
+  z-index: 1;
+  max-width: 320px;
 }
 
 .reporting-intro h2,
@@ -867,71 +888,249 @@
   line-height: 1.2;
   letter-spacing: -0.025em;
   text-wrap: balance;
+  perspective: 900px;
+  transform-style: preserve-3d;
 }
 
-.reporting-intro p {
-  max-width: 46ch;
-  margin-top: 20px;
+.reporting-intro h2 {
+  max-width: 14ch;
+  font-size: clamp(2rem, 3.15vw, 2.8rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.reporting-intro h2 .word-inner--accent {
+  color: var(--amber);
+}
+
+.reporting-intro__body {
+  max-width: 31ch;
+  margin: 20px 0 0;
   color: var(--text-soft-on-dark);
-  font-size: 17px;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.reporting-journey {
+  position: relative;
+  min-width: 0;
+  --reporting-image-height: clamp(132px, 12.2vw, 168px);
 }
 
 .activities-layout > div:first-child p {
   max-width: 46ch;
   margin-top: 20px;
-  color: var(--text-soft-on-light);
+  color: var(--text-soft-on-dark);
   font-size: 17px;
   line-height: 1.6;
 }
 
 .reporting-steps {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--deep);
 }
 
 .reporting-steps li {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  gap: 20px;
-  padding-block: 22px;
-  border-bottom: 1px solid var(--deep);
-  transition: border-color 240ms ease, transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  min-width: 0;
 }
 
-.reporting-steps li:hover {
-  border-bottom-color: var(--amber);
+.reporting-step__photo {
+  position: relative;
+  height: var(--reporting-image-height);
+  margin: 0;
+  overflow: hidden;
+  background: var(--deep);
+}
+
+.reporting-step__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1);
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reporting-step__photo--one { clip-path: url(#reporting-photo-mask-1); }
+.reporting-step__photo--two { clip-path: url(#reporting-photo-mask-2); }
+.reporting-step__photo--three { clip-path: url(#reporting-photo-mask-3); }
+
+.reporting-step__photo--one img { object-position: 50% 57%; }
+.reporting-step__photo--two img { object-position: 58% 48%; }
+.reporting-step__photo--three img { object-position: 52% 52%; }
+
+.reporting-route {
+  position: absolute;
+  z-index: 0;
+  top: calc(var(--reporting-image-height) + 18px);
+  left: 0;
+  width: 100%;
+  height: 36px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.reporting-route__progress {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.reporting-route__progress {
+  stroke: var(--amber);
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.reporting-route__traveller {
+  fill: var(--amber);
+  stroke: var(--forest);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
 }
 
 .reporting-step__number {
-  padding-top: 2px;
-  color: var(--amber);
-  font-size: 14px;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  margin: 18px auto 0;
+  border-radius: 50%;
+  background: var(--amber);
+  color: var(--forest);
+  font-size: 17px;
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reporting-step__copy {
+  padding-top: 14px;
 }
 
 .reporting-steps h3 {
   margin: 0;
   color: var(--text-on-dark);
-  font-size: 18px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.reporting-steps p {
+  max-width: 28ch;
+  margin: 8px 0 0;
+  color: var(--text-soft-on-dark);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.reporting-steps li[data-route-state='active'] .reporting-step__number {
+  transform: scale(1.08);
+}
+
+.reporting-steps li[data-route-state='active'] h3 {
+  color: var(--amber);
+}
+
+.reporting-steps li[data-route-state='active'] .reporting-step__photo img {
+  transform: scale(1.035);
+}
+
+.reporting-steps li[data-route-state='upcoming'] h3 {
+  color: var(--text-soft-on-dark);
+}
+
+.reporting-step__connector {
+  display: none;
+}
+
+.activities-section {
+  padding-block: 96px 104px;
+  background: var(--forest);
+  color: var(--text-on-dark);
+}
+
+.civic-roles-section {
+  padding-block: 88px 96px;
+  background: var(--forest);
+  color: var(--text-on-dark);
+}
+
+.civic-roles-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(56px, 10vw, 144px);
+}
+
+.civic-roles-intro h2 {
+  max-width: 12ch;
+  margin: 0;
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+
+.civic-roles-intro p {
+  max-width: 42ch;
+  margin: 20px 0 0;
+  color: var(--text-soft-on-dark);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.civic-roles-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  perspective: 1100px;
+}
+
+.civic-roles-list li {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.7fr) minmax(0, 1fr);
+  gap: 24px;
+  padding: 22px 0;
+  border-top: 1px solid rgb(237 242 230 / 22%);
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+
+.civic-roles-list h3,
+.civic-roles-list p {
+  margin: 0;
+}
+
+.civic-roles-list h3 {
+  color: var(--amber);
+  font-size: 19px;
   font-weight: 600;
   line-height: 1.35;
 }
 
-.reporting-steps p {
-  margin-top: 8px;
+.civic-roles-list p {
+  max-width: 34ch;
   color: var(--text-soft-on-dark);
   font-size: 15px;
-  line-height: 1.55;
-}
-
-.activities-section {
-  padding-block: 104px 112px;
-  background: var(--mist);
-  color: var(--forest);
+  line-height: 1.5;
 }
 
 .activities-layout {
@@ -948,7 +1147,7 @@
 
 .activities-note__lead {
   margin: 0;
-  color: var(--forest);
+  color: var(--amber);
   font-size: clamp(1.5rem, 2.6vw, 2rem);
   font-weight: 600;
   line-height: 1.3;
@@ -958,41 +1157,133 @@
 
 .activities-note > p:last-child {
   margin-top: 16px;
-  color: var(--text-soft-on-light);
+  color: var(--text-soft-on-dark);
   font-size: 16px;
   line-height: 1.6;
 }
 
-.privacy-section {
-  padding-block: 88px 96px;
-  background: var(--deep);
-  color: var(--text-on-dark);
+.report-callout-section {
+  padding-block: 0;
+  background: var(--forest);
+  color: var(--forest);
+  perspective: 1200px;
 }
 
-.privacy-layout {
+.report-callout-sheet {
+  padding-block: 76px 82px;
+  background: var(--mist);
+  transform-origin: 50% 0%;
+  backface-visibility: hidden;
+}
+
+.report-callout-layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  align-items: center;
-  gap: clamp(48px, 9vw, 128px);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(32px, 8vw, 112px);
 }
 
-.privacy-layout h2 {
-  max-width: 16ch;
+.report-callout-copy {
+  max-width: 670px;
+}
+
+.report-callout-copy h2 {
+  max-width: 17ch;
   margin: 0;
-  color: inherit;
-  font-size: clamp(1.875rem, 3.3vw, 2.5rem);
+  font-size: clamp(2rem, 4.2vw, 3.35rem);
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
-.privacy-layout p {
-  max-width: 52ch;
+.report-callout-copy p {
+  max-width: 54ch;
+  margin: 18px 0 0;
+  color: var(--text-soft-on-light);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.report-callout-action {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding-bottom: 2px;
+}
+
+.report-callout-action .button {
+  min-height: 52px;
+}
+
+.report-callout-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 224px;
+  justify-content: space-between;
+  gap: 18px;
+  background: var(--amber);
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.report-callout-button::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--forest);
+  clip-path: circle(0 at calc(100% - 27px) 50%);
+  content: '';
+  transition: clip-path 480ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.report-callout-button:hover,
+.report-callout-button:focus-visible {
+  background: var(--amber);
+  color: var(--text-on-dark);
+  box-shadow: none;
+  transform: none;
+}
+
+.report-callout-button:hover::before,
+.report-callout-button:focus-visible::before {
+  clip-path: circle(150% at calc(100% - 27px) 50%);
+}
+
+.report-callout-button span,
+.report-callout-button svg {
+  position: relative;
+  z-index: 1;
+}
+
+.report-callout-button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--forest);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  transition: stroke 180ms ease, transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.report-callout-button:hover svg,
+.report-callout-button:focus-visible svg {
+  stroke: var(--text-on-dark);
+  transform: translateX(3px);
+}
+
+.report-callout-action p {
   margin: 0;
-  color: var(--text-soft-on-dark);
-  font-size: 18px;
-  line-height: 1.6;
+  color: var(--text-soft-on-light);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.report-callout-action .button:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 4px;
 }
 
 .site-footer {
@@ -1209,6 +1500,11 @@
 
   .reporting-layout {
     gap: 48px;
+  }
+
+  .civic-roles-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
   }
 
   .activities-layout {
@@ -1446,14 +1742,12 @@
   }
 
   .reporting-section,
-  .activities-section,
-  .privacy-section {
+  .activities-section {
     padding-block: 68px 72px;
   }
 
   .reporting-layout,
-  .activities-layout,
-  .privacy-layout {
+  .activities-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 36px;
   }
@@ -1558,7 +1852,181 @@
   html {
     scroll-behavior: auto;
   }
+}
 
+@media (max-width: 1023px) {
+  .reporting-section {
+    margin-top: -56px;
+    padding-block: 112px 92px;
+  }
+
+  .reporting-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+
+  .reporting-intro {
+    max-width: 580px;
+  }
+
+  .reporting-intro h2 {
+    max-width: 18ch;
+  }
+
+  .reporting-journey {
+    --reporting-image-height: clamp(132px, 17vw, 168px);
+  }
+}
+
+@media (max-width: 819px) {
+  .reporting-section {
+    margin-top: -40px;
+    padding-block: 96px 80px;
+  }
+}
+
+@media (max-width: 639px) {
+  .reporting-section {
+    margin-top: -32px;
+    padding-block: 112px 72px;
+  }
+
+  .reporting-section__edge {
+    top: -55px;
+    height: 56px;
+  }
+
+  .reporting-layout {
+    gap: 30px;
+  }
+
+  .reporting-intro h2 {
+    max-width: 15ch;
+    font-size: clamp(2rem, 8vw, 2.5rem);
+  }
+
+  .reporting-journey {
+    --reporting-mobile-gap: 22px;
+  }
+
+  .reporting-route--desktop {
+    display: none;
+  }
+
+  .reporting-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--reporting-mobile-gap);
+  }
+
+  .reporting-steps li {
+    display: grid;
+    grid-template-columns: 36px minmax(88px, 0.78fr) minmax(0, 1.22fr);
+    align-items: center;
+    gap: 10px;
+    min-height: 112px;
+  }
+
+  .reporting-step__photo {
+    grid-column: 2;
+    grid-row: 1;
+    height: 104px;
+  }
+
+  .reporting-step__number {
+    grid-column: 1;
+    grid-row: 1;
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .reporting-step__connector {
+    position: absolute;
+    z-index: 0;
+    top: 17px;
+    left: 0;
+    display: block;
+    width: 36px;
+    height: calc(100% + var(--reporting-mobile-gap));
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .reporting-step__connector path {
+    fill: none;
+    stroke: var(--amber);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .reporting-step__copy {
+    grid-column: 3;
+    grid-row: 1;
+    padding: 0;
+  }
+
+  .reporting-steps h3 {
+    font-size: 17px;
+  }
+
+  .reporting-steps p {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .report-callout-section {
+    padding-block: 0;
+  }
+
+  .report-callout-sheet {
+    padding-block: 64px 68px;
+  }
+
+  .report-callout-layout {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+  }
+
+  .report-callout-copy h2 {
+    max-width: 15ch;
+    font-size: clamp(2rem, 8vw, 2.6rem);
+  }
+
+  .report-callout-action {
+    gap: 10px;
+  }
+
+  .report-callout-action .button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .report-callout-button {
+    min-width: 0;
+  }
+
+  .activities-section {
+    padding-block: 68px 74px;
+  }
+
+  .civic-roles-section {
+    padding-block: 68px 74px;
+  }
+
+  .civic-roles-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    padding-block: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {

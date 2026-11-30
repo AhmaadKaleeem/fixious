@@ -5,6 +5,9 @@ import fixiousReverseLogo from '../../../../assets/fixious-logo-reverse.png'
 import heroPhoto from '../../../../assets/hero_img.png'
 import navBarPerson from '../../../../assets/nav_bar (4).png'
 import cleanupTruck from '../../../../assets/recycling-van.svg'
+import blockedDrainPhoto from '../../../../assets/05_waste_blocked_storm_drain.webp'
+import sanitationWorkerPhoto from '../../../../assets/01_sanitation_worker_clearing_blocked_drain.webp'
+import collectionTruckPhoto from '../../../../assets/04_waste_collection_truck_and_dumping.webp'
 import { createHeroPointerParallax, initLandingMotion } from './motion.js'
 import './PublicSite.css'
 
@@ -46,7 +49,8 @@ function SiteHeader({ activeSection }) {
     activities: 'community',
     about: 'about',
     reporting: 'resources',
-    privacy: 'resources',
+    'report-callout': 'report',
+    'civic-roles': 'community',
   }
   const selectedDestination = destinationBySection[activeSection] ?? 'home'
   const currentDestination = hoveredDestination ?? selectedDestination
@@ -301,7 +305,7 @@ export function LandingPage() {
   const pointerHandlersRef = useRef({ onPointerMove: undefined, onPointerLeave: undefined })
 
   useEffect(() => {
-    const sections = ['home', 'about', 'reporting', 'activities', 'privacy']
+    const sections = ['home', 'about', 'reporting', 'report-callout', 'civic-roles', 'activities']
       .map((id) => document.getElementById(id))
       .filter(Boolean)
 
@@ -494,66 +498,145 @@ export function LandingPage() {
           </div>
         </section>
 
+        <svg className="reporting-open-defs" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="reporting-photo-mask-1" clipPathUnits="objectBoundingBox">
+              <path d="M .08 .13 C .22 -.01 .4 .03 .53 .09 C .69 .01 .88 .04 .96 .2 C 1 .37 .95 .65 .89 .81 C .82 .98 .63 .96 .5 .91 C .36 1 .18 .92 .09 .82 C -.01 .68 .02 .37 .08 .13 Z" />
+            </clipPath>
+            <clipPath id="reporting-photo-mask-2" clipPathUnits="objectBoundingBox">
+              <path d="M .06 .18 C .12 .04 .29 0 .45 .06 C .61 .12 .75 .02 .88 .12 C 1 .22 .96 .48 .9 .63 C .97 .8 .83 .98 .67 .94 C .51 .9 .42 1 .27 .9 C .11 .83 .02 .65 .06 .47 C .08 .35 .02 .29 .06 .18 Z" />
+            </clipPath>
+            <clipPath id="reporting-photo-mask-3" clipPathUnits="objectBoundingBox">
+              <path d="M .1 .1 C .25 .02 .36 .09 .5 .07 C .66 .03 .82 .06 .92 .17 C 1 .3 .97 .53 .91 .69 C .94 .86 .8 .98 .64 .92 C .49 .87 .36 1 .22 .9 C .06 .82 0 .64 .06 .47 C .01 .32 .03 .19 .1 .1 Z" />
+            </clipPath>
+          </defs>
+        </svg>
+
         <section id="reporting" className="reporting-section" aria-labelledby="reporting-title">
+          <svg className="reporting-section__edge" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              className="reporting-section__edge-shape"
+              data-closed="M0 90 C168 90 252 90 428 90 S676 90 856 90 S1162 90 1440 90 L1440 90 L0 90 Z"
+              d="M0 58 C168 84 252 16 428 26 S676 88 856 62 S1162 13 1440 45 L1440 90 L0 90 Z"
+            />
+          </svg>
           <div className="page-wrap reporting-layout">
-            <div className="reporting-intro">
+            <div className="reporting-intro" id="resources">
               <h2 id="reporting-title">
-                <SplitWords text="Know what has happened to your report." />
+                <SplitWords text="From what you notice to what happens next." accentWords={['happens', 'next.']} />
               </h2>
-              <p>
-                Responsible teams can review reports and add updates. Fixious shows the latest status recorded for each report.
+              <p className="reporting-intro__body">
+                Share what you saw. Follow the updates a responsible team records.
               </p>
             </div>
-            <ol id="resources" className="reporting-steps">
+
+            <div className="reporting-journey">
+              <svg className="reporting-route reporting-route--desktop" viewBox="0 0 1000 36" preserveAspectRatio="none" aria-hidden="true">
+                <path className="reporting-route__progress" d="M 0 18 C 78 18 104 18 150 18 C 220 18 250 44 334 18 S 420 -8 500 18 S 585 44 666 18 S 750 -8 834 18 S 920 18 1000 18" pathLength="1" />
+                <circle className="reporting-route__traveller" cx="0" cy="18" r="4.5" />
+              </svg>
+              <ol className="reporting-steps">
+                <li>
+                  <figure className="reporting-step__photo reporting-step__photo--one">
+                    <img src={blockedDrainPhoto} alt="Water and debris flowing through a blocked storm drain." width="894" height="894" loading="lazy" decoding="async" />
+                  </figure>
+                  <span className="reporting-step__number" aria-hidden="true">1</span>
+                  <svg className="reporting-step__connector" viewBox="0 0 36 100" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M18 0 C30 32 7 68 18 100" pathLength="1" />
+                  </svg>
+                  <div className="reporting-step__copy">
+                    <h3>Describe the problem</h3>
+                    <p>Tell Fixious what you saw and where it happened.</p>
+                  </div>
+                </li>
+                <li>
+                  <figure className="reporting-step__photo reporting-step__photo--two">
+                    <img src={sanitationWorkerPhoto} alt="A sanitation worker clearing debris from a roadside drain." width="1456" height="816" loading="lazy" decoding="async" />
+                  </figure>
+                  <span className="reporting-step__number" aria-hidden="true">2</span>
+                  <svg className="reporting-step__connector" viewBox="0 0 36 100" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M18 0 C30 32 7 68 18 100" pathLength="1" />
+                  </svg>
+                  <div className="reporting-step__copy">
+                    <h3>Review and next steps</h3>
+                    <p>When a report is reviewed, the responsible team records what happens next.</p>
+                  </div>
+                </li>
+                <li>
+                  <figure className="reporting-step__photo reporting-step__photo--three">
+                    <img src={collectionTruckPhoto} alt="A municipal waste collection truck at a collection site." width="894" height="894" loading="lazy" decoding="async" />
+                  </figure>
+                  <span className="reporting-step__number" aria-hidden="true">3</span>
+                  <div className="reporting-step__copy">
+                    <h3>Follow updates</h3>
+                    <p>Check the latest status and notes recorded for your report.</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <section id="report-callout" className="report-callout-section" aria-labelledby="report-callout-title">
+          <div className="report-callout-sheet">
+            <div className="page-wrap report-callout-layout">
+              <div className="report-callout-copy">
+                <h2 id="report-callout-title">Something needs attention on your street?</h2>
+                <p>Fixious is being built to help people in Islamabad and Rawalpindi report local issues and follow recorded updates.</p>
+              </div>
+              <div className="report-callout-action">
+                <Link className="button button--primary report-callout-button" to="/sign-in">
+                  <span>Report a problem</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" /></svg>
+                </Link>
+                <p>Report submission is not open yet.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="civic-roles" className="civic-roles-section" aria-labelledby="civic-roles-title">
+          <div className="page-wrap civic-roles-layout">
+            <div className="civic-roles-intro">
+              <h2 id="civic-roles-title"><SplitWords text="A clearer civic picture takes all of us." /></h2>
+              <p>Fixious is being built to connect the people who notice an issue with the teams and organizations that can record what happens next.</p>
+            </div>
+            <ol className="civic-roles-list">
               <li>
-                <span className="reporting-step__number" aria-hidden="true">01</span>
-                <div>
-                  <h3>Describe the problem</h3>
-                  <p>Tell Fixious what you saw and where it happened.</p>
-                </div>
+                <h3>Residents</h3>
+                <p>Describe a local issue and where it happened.</p>
               </li>
               <li>
-                <span className="reporting-step__number" aria-hidden="true">02</span>
-                <div>
-                  <h3>Review and next steps</h3>
-                  <p>When a report is reviewed, the team records what happens next.</p>
-                </div>
+                <h3>Responsible teams</h3>
+                <p>Record a review, status, or next step when one is available.</p>
               </li>
               <li>
-                <span className="reporting-step__number" aria-hidden="true">03</span>
-                <div>
-                  <h3>Follow updates</h3>
-                  <p>Check the latest status and notes recorded for the report.</p>
-                </div>
+                <h3>Community organizations</h3>
+                <p>Share activities people can discover and request to join.</p>
               </li>
             </ol>
           </div>
         </section>
+
         <section id="activities" className="activities-section" aria-labelledby="activities-title">
           <div className="page-wrap activities-layout">
             <div>
               <h2 id="activities-title">
-                <SplitWords text="Find local ways to help." />
+                <SplitWords text="Good work starts close to home." />
               </h2>
               <p>
-                Organizations approved by Fixious share volunteer activities. Choose one and send a request to join.
+                Fixious is being built to help people discover activities shared by participating organizations and request to take part.
               </p>
             </div>
             <div className="activities-note">
-              <p className="activities-note__lead">A request does not reserve a place.</p>
+              <p className="activities-note__lead">Starting here. Growing with local partners.</p>
               <p>
-                The organization reviews each request. Your place is confirmed only after it is approved and space is available.
+                We plan to work with NGOs and public organizations, then adapt Fixious for other places with local partners who understand their communities and services.
               </p>
             </div>
           </div>
         </section>
 
-        <section id="privacy" className="privacy-section" aria-labelledby="privacy-title">
-          <div className="page-wrap privacy-layout">
-            <h2 id="privacy-title">Public reports keep personal details private.</h2>
-            <p>Report views never show a reporter’s identity or contact details. Updates stay focused on the issue and information recorded by responsible teams.</p>
-          </div>
-        </section>
       </main>
 
       <BrandFooter />
