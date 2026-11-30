@@ -6,11 +6,96 @@ gsap.registerPlugin(ScrollTrigger)
 export const MOTION = {
   easeOutExpo: 'power4.out',
   easeSmooth: 'power3.out',
+  easeInteraction: 'power3.out',
+  easeWipe: 'power3.inOut',
+  durationPress: 0.1,
+  durationHover: 0.3,
+  durationWipe: 0.46,
+  durationTransition: 0.64,
 }
 
 export function prefersReducedMotion() {
   if (typeof window === 'undefined') return true
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+export function createReportButtonMotion(button) {
+  if (!button || prefersReducedMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    return () => {}
+  }
+
+  const wipe = button.querySelector('.report-entry-button__wipe')
+  const label = button.querySelector('.report-entry-button__label')
+  const arrow = button.querySelector('.report-entry-button__arrow')
+  const arrowIcon = arrow?.querySelector('svg')
+  if (!wipe || !label || !arrow || !arrowIcon) return () => {}
+
+  const forest = getComputedStyle(button).getPropertyValue('--forest').trim()
+  const amber = getComputedStyle(button).getPropertyValue('--amber').trim()
+  const mist = getComputedStyle(button).getPropertyValue('--text-on-dark').trim()
+  button.dataset.motionEnhanced = 'true'
+  let hovered = false
+
+  const animateState = (isHovered) => {
+    hovered = isHovered
+    gsap.killTweensOf([button, wipe, label, arrow, arrowIcon])
+    const timeline = gsap.timeline({ defaults: { ease: MOTION.easeInteraction } })
+    timeline
+      .to(button, { scale: isHovered ? 1.018 : 1, y: isHovered ? -2 : 0, color: isHovered ? mist : forest, duration: MOTION.durationHover }, 0)
+      .to(wipe, { clipPath: isHovered ? 'circle(155% at 100% 50%)' : 'circle(0% at 100% 50%)', duration: MOTION.durationWipe, ease: isHovered ? MOTION.easeWipe : MOTION.easeInteraction }, 0)
+      .to(label, { x: isHovered ? -1 : 0, y: isHovered ? -1 : 0, duration: MOTION.durationHover }, 0)
+      .to(arrow, { x: isHovered ? 3 : 0, backgroundColor: isHovered ? amber : forest, duration: MOTION.durationHover }, 0)
+      .to(arrowIcon, { x: isHovered ? 1 : 0, stroke: isHovered ? forest : amber, duration: MOTION.durationHover }, 0)
+  }
+
+  const onPointerDown = (event) => {
+    if (event.button !== 0) return
+    gsap.to(button, { scale: 0.965, y: 0, duration: MOTION.durationPress, ease: 'power2.out', overwrite: true })
+  }
+  const onPointerUp = () => animateState(hovered || button.matches(':hover, :focus-visible'))
+  const onHoverEnter = () => animateState(true)
+  const onHoverLeave = () => animateState(button.matches(':focus-visible'))
+  const onFocus = () => animateState(true)
+  const onBlur = () => animateState(button.matches(':hover'))
+
+  button.addEventListener('pointerenter', onHoverEnter)
+  button.addEventListener('pointerleave', onHoverLeave)
+  button.addEventListener('pointerdown', onPointerDown)
+  button.addEventListener('pointerup', onPointerUp)
+  button.addEventListener('pointercancel', onPointerUp)
+  button.addEventListener('focus', onFocus)
+  button.addEventListener('blur', onBlur)
+
+  return () => {
+    button.removeEventListener('pointerenter', onHoverEnter)
+    button.removeEventListener('pointerleave', onHoverLeave)
+    button.removeEventListener('pointerdown', onPointerDown)
+    button.removeEventListener('pointerup', onPointerUp)
+    button.removeEventListener('pointercancel', onPointerUp)
+    button.removeEventListener('focus', onFocus)
+    button.removeEventListener('blur', onBlur)
+    gsap.killTweensOf([button, wipe, label, arrow, arrowIcon])
+    delete button.dataset.motionEnhanced
+  }
+}
+
+export function animateReportNotice(element) {
+  if (!element || prefersReducedMotion()) return () => {}
+
+  const context = gsap.context(() => {
+    const route = element.querySelector('.sign-in-notice__route-path')
+    const title = element.querySelector('h1')
+    const description = element.querySelector('p')
+    const action = element.querySelector('.button')
+    const timeline = gsap.timeline({ defaults: { ease: MOTION.easeOutExpo } })
+
+    if (route) timeline.fromTo(route, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: MOTION.durationTransition, ease: 'power2.out' }, 0)
+    if (title) timeline.from(title, { clipPath: 'inset(0 0 100% 0)', y: 14, duration: 0.48 }, 0.12)
+    if (description) timeline.from(description, { y: 12, opacity: 0, duration: 0.4 }, 0.28)
+    if (action) timeline.from(action, { y: 10, scale: 0.98, opacity: 0, duration: 0.36 }, 0.36)
+  }, element)
+
+  return () => context.revert()
 }
 
 /**

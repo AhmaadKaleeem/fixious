@@ -14,6 +14,12 @@
   --page-scroll-progress: 0;
   --page-scroll-indicator-height: 3px;
   --page-scroll-indicator-color: var(--amber);
+  --motion-ease-interaction: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --motion-ease-wipe: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --motion-duration-press: 110ms;
+  --motion-duration-control: 300ms;
+  --motion-duration-wipe: 460ms;
+  --motion-duration-scene: 640ms;
 
   font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
   color: var(--text-on-light);

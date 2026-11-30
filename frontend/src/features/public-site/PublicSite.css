@@ -591,6 +591,89 @@
   box-shadow: 0 4px 10px color-mix(in srgb, var(--forest) 18%, transparent);
 }
 
+.report-entry-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 54px;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 12px 10px 20px;
+  background: var(--amber);
+  color: var(--forest);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--forest) 13%, transparent);
+  transform-origin: 70% 50%;
+  view-transition-name: none;
+}
+
+.report-entry-button:hover,
+.report-entry-button:focus-visible {
+  background: var(--amber);
+  color: var(--text-on-dark);
+  box-shadow: 0 5px 12px color-mix(in srgb, var(--forest) 18%, transparent);
+  transform: none;
+}
+
+.report-entry-button:active {
+  transform: scale(0.965);
+  box-shadow: none;
+}
+
+.report-entry-button__wipe {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--forest);
+  clip-path: circle(0% at 100% 50%);
+  pointer-events: none;
+}
+
+.report-entry-button:not([data-motion-enhanced='true']) .report-entry-button__wipe {
+  transition: clip-path var(--motion-duration-wipe) var(--motion-ease-wipe);
+}
+
+.report-entry-button:is(:hover, :focus-visible) .report-entry-button__wipe {
+  clip-path: circle(155% at 100% 50%);
+}
+
+.report-entry-button__label,
+.report-entry-button__arrow {
+  position: relative;
+  z-index: 1;
+}
+
+.report-entry-button__label {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.report-entry-button__arrow {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--forest);
+  color: var(--amber);
+}
+
+.report-entry-button__arrow svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.9;
+}
+
+.report-entry-button:is(:hover, :focus-visible) .report-entry-button__arrow {
+  background: var(--amber);
+  color: var(--forest);
+}
+
 .button--primary:active {
   transform: translateY(0) scale(0.98);
   box-shadow: none;
@@ -1217,61 +1300,7 @@
 }
 
 .report-callout-button {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
   min-width: 224px;
-  justify-content: space-between;
-  gap: 18px;
-  background: var(--amber);
-  transition: color 180ms ease, transform 180ms ease;
-}
-
-.report-callout-button::before {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--forest);
-  clip-path: circle(0 at calc(100% - 27px) 50%);
-  content: '';
-  transition: clip-path 480ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.report-callout-button:hover,
-.report-callout-button:focus-visible {
-  background: var(--amber);
-  color: var(--text-on-dark);
-  box-shadow: none;
-  transform: none;
-}
-
-.report-callout-button:hover::before,
-.report-callout-button:focus-visible::before {
-  clip-path: circle(150% at calc(100% - 27px) 50%);
-}
-
-.report-callout-button span,
-.report-callout-button svg {
-  position: relative;
-  z-index: 1;
-}
-
-.report-callout-button svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: var(--forest);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
-  transition: stroke 180ms ease, transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.report-callout-button:hover svg,
-.report-callout-button:focus-visible svg {
-  stroke: var(--text-on-dark);
-  transform: translateX(3px);
 }
 
 .report-callout-action p {
@@ -1284,6 +1313,72 @@
 .report-callout-action .button:focus-visible {
   outline: 2px solid var(--forest);
   outline-offset: 4px;
+}
+
+.sign-in-notice__route {
+  display: block;
+  width: 180px;
+  max-width: 42vw;
+  height: 54px;
+  margin-bottom: 18px;
+  overflow: visible;
+}
+
+.sign-in-notice__route-path {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  vector-effect: non-scaling-stroke;
+}
+
+.sign-in-notice__route circle {
+  fill: var(--amber);
+}
+
+.sign-in-notice__content h1 {
+  text-wrap: balance;
+}
+
+::view-transition-group(report-interface) {
+  animation-duration: var(--motion-duration-scene);
+  animation-timing-function: var(--motion-ease-interaction);
+}
+
+::view-transition-old(report-interface) {
+  animation: report-entry-contract 170ms ease-in both;
+}
+
+::view-transition-new(report-interface) {
+  animation: report-interface-unfold var(--motion-duration-scene) var(--motion-ease-interaction) both;
+}
+
+::view-transition-old(root) {
+  animation: report-page-exit 180ms ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: report-page-arrive 520ms var(--motion-ease-interaction) both;
+}
+
+@keyframes report-entry-contract {
+  to { opacity: 0; }
+}
+
+@keyframes report-interface-unfold {
+  from { clip-path: inset(0 0 78% 0 round 14px); }
+  to { clip-path: inset(0 0 0 0 round 0); }
+}
+
+@keyframes report-page-exit {
+  to { opacity: 0; }
+}
+
+@keyframes report-page-arrive {
+  from { clip-path: circle(0 at var(--report-origin-x, 50vw) var(--report-origin-y, 50vh)); }
+  to { clip-path: circle(150vmax at var(--report-origin-x, 50vw) var(--report-origin-y, 50vh)); }
 }
 
 .site-footer {

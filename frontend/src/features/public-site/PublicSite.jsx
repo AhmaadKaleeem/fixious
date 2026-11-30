@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { flushSync } from 'react-dom'
+import { Link, useNavigate } from 'react-router'
 import fixiousLogo from '../../../../assets/fixious-logo-primary.png'
 import fixiousReverseLogo from '../../../../assets/fixious-logo-reverse.png'
 import heroPhoto from '../../../../assets/hero_img.png'
@@ -8,8 +9,10 @@ import cleanupTruck from '../../../../assets/recycling-van.svg'
 import blockedDrainPhoto from '../../../../assets/05_waste_blocked_storm_drain.webp'
 import sanitationWorkerPhoto from '../../../../assets/01_sanitation_worker_clearing_blocked_drain.webp'
 import collectionTruckPhoto from '../../../../assets/04_waste_collection_truck_and_dumping.webp'
-import { createHeroPointerParallax, initLandingMotion } from './motion.js'
+import { animateReportNotice, createHeroPointerParallax, createReportButtonMotion, initLandingMotion, prefersReducedMotion } from './motion.js'
 import './PublicSite.css'
+
+let reportTransitionActive = false
 
 function SplitWords({ text, accentWords = [] }) {
   const words = text.split(' ')
@@ -25,6 +28,67 @@ function SplitWords({ text, accentWords = [] }) {
       {index < words.length - 1 ? ' ' : ''}
     </Fragment>
   ))
+}
+
+function ReportProblemLink({ className = '' }) {
+  const linkRef = useRef(null)
+  const navigate = useNavigate()
+
+  useEffect(() => createReportButtonMotion(linkRef.current), [])
+
+  const openReportNotice = (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    if (reportTransitionActive) {
+      event.preventDefault()
+      return
+    }
+
+    if (typeof document.startViewTransition !== 'function' || prefersReducedMotion()) return
+
+    event.preventDefault()
+    reportTransitionActive = true
+    let didNavigate = false
+    const link = event.currentTarget
+    const bounds = link.getBoundingClientRect()
+    const root = document.documentElement
+    root.style.setProperty('--report-origin-x', `${bounds.left + bounds.width / 2}px`)
+    root.style.setProperty('--report-origin-y', `${bounds.top + bounds.height / 2}px`)
+    link.style.viewTransitionName = 'report-interface'
+
+    const clearTransitionStyles = () => {
+      link.style.viewTransitionName = ''
+      root.style.removeProperty('--report-origin-x')
+      root.style.removeProperty('--report-origin-y')
+      reportTransitionActive = false
+    }
+
+    try {
+      const transition = document.startViewTransition(() => {
+        flushSync(() => navigate('/sign-in'))
+        didNavigate = true
+      })
+      transition.finished.then(
+        clearTransitionStyles,
+        () => {
+          clearTransitionStyles()
+          if (!didNavigate) navigate('/sign-in')
+        },
+      )
+    } catch {
+      clearTransitionStyles()
+      if (!didNavigate) navigate('/sign-in')
+    }
+  }
+
+  return (
+    <Link ref={linkRef} className={`button button--primary report-entry-button ${className}`.trim()} to="/sign-in" onClick={openReportNotice}>
+      <span className="report-entry-button__wipe" aria-hidden="true" />
+      <span className="report-entry-button__label">Report a problem</span>
+      <span className="report-entry-button__arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" /></svg>
+      </span>
+    </Link>
+  )
 }
 
 function SiteHeader({ activeSection }) {
@@ -461,9 +525,7 @@ export function LandingPage() {
                 Report local problems in Islamabad and Rawalpindi. Check for updates when responsible teams add them. Find volunteer activities posted by organizations approved by Fixious.
               </p>
               <div className="hero-actions">
-                <Link className="button button--primary" to="/sign-in">
-                  <span>Report a problem</span>
-                </Link>
+                <ReportProblemLink />
                 <a className="button button--text" href="#activities">Find volunteer activities</a>
               </div>
             </div>
@@ -585,10 +647,7 @@ export function LandingPage() {
                 <p>Fixious is being built to help people in Islamabad and Rawalpindi report local issues and follow recorded updates.</p>
               </div>
               <div className="report-callout-action">
-                <Link className="button button--primary report-callout-button" to="/sign-in">
-                  <span>Report a problem</span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" /></svg>
-                </Link>
+                <ReportProblemLink className="report-callout-button" />
                 <p>Report submission is not open yet.</p>
               </div>
             </div>
@@ -645,6 +704,12 @@ export function LandingPage() {
 }
 
 export function SignInPlaceholder() {
+  const noticeRef = useRef(null)
+  const titleRef = useRef(null)
+
+  useEffect(() => animateReportNotice(noticeRef.current), [])
+  useEffect(() => titleRef.current?.focus({ preventScroll: true }), [])
+
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
@@ -656,11 +721,15 @@ export function SignInPlaceholder() {
           <Link className="sign-in-return" to="/">Back to home</Link>
         </div>
       </header>
-      <main id="main-content" className="sign-in-notice">
-        <div className="sign-in-notice__content">
-          <h1>Sign-in is not available yet.</h1>
+      <main id="main-content" className="sign-in-notice" style={{ viewTransitionName: 'report-interface' }}>
+        <div ref={noticeRef} className="sign-in-notice__content">
+          <svg className="sign-in-notice__route" viewBox="0 0 180 54" aria-hidden="true">
+            <path className="sign-in-notice__route-path" d="M4 42 C38 42 42 12 78 12 S118 42 176 12" pathLength="1" />
+            <circle cx="176" cy="12" r="5" />
+          </svg>
+          <h1 id="report-notice-title" ref={titleRef} tabIndex={-1}>Reporting isn’t open yet.</h1>
           <p>
-            You cannot sign in or submit a report yet. Return to the Fixious home page for now.
+            Report submission and sign-in aren’t available yet. Return to Fixious to explore how the service is being built.
           </p>
           <Link className="button button--primary" to="/">Back to home</Link>
         </div>
