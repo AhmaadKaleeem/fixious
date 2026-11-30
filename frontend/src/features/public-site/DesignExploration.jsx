@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import fixiousLogo from '../../../../assets/fixious-logo-primary.png'
-import fixiousReverseLogo from '../../../../assets/fixious-logo-reverse.png'
-import heroPhoto from '../../../../assets/hero_img.png'
+import fixiousLogo from '../../../../Assets/fixious-logo-primary.png'
+import fixiousReverseLogo from '../../../../Assets/fixious-logo-reverse.png'
+import heroPhoto from '../../../../Assets/hero_img.png'
 import './DesignExploration.css'
 
 const destinations = [
