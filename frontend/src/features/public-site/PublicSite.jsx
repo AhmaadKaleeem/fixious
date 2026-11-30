@@ -522,7 +522,7 @@ export function LandingPage() {
           <div className="hero-layout page-wrap">
             <div className="hero-copy">
               <h1 id="hero-title">
-                <SplitWords text="Report a local issue. Follow the updates teams record." accentWords={['Report']} />
+                <SplitWords text="Report a local issue. Check for updates." accentWords={['Report']} />
               </h1>
               <p id="about" className="hero-description">
                 Fixious is preparing to open in Islamabad and Rawalpindi. Reporting is not open yet. When it opens, residents can report an issue and check the status or notes a responsible team records.
