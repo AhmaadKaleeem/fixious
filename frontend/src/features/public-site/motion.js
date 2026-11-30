@@ -337,6 +337,7 @@ export function initLandingMotion(rootElement) {
       const reportingJourney = rootElement.querySelector('.reporting-journey')
       const reportingSteps = gsap.utils.toArray('.reporting-steps li', rootElement)
       const reportingImages = gsap.utils.toArray('.reporting-step__photo img', rootElement)
+      const reportingCopies = gsap.utils.toArray('.reporting-step__copy', rootElement)
       const reportingHeadingWords = gsap.utils.toArray('#reporting-title .word-inner', rootElement)
       const routeTrack = reportingRoute
       const routeTrackLength = routeTrack?.getTotalLength() ?? 0
@@ -452,6 +453,12 @@ export function initLandingMotion(rootElement) {
           { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.12, ease: 'none' },
           imageRevealStart,
         )
+        storyTl.fromTo(
+          reportingCopies[index],
+          { clipPath: 'inset(0 0 100% 0)', yPercent: 8 },
+          { clipPath: 'inset(0 0 0% 0)', yPercent: 0, duration: 0.14, ease: 'none' },
+          imageRevealStart + 0.09,
+        )
       })
 
       if (conditions.mobile) {
@@ -460,12 +467,12 @@ export function initLandingMotion(rootElement) {
       }
 
       const reportSheet = rootElement.querySelector('.report-callout-sheet')
+      const reportCallout = rootElement.querySelector('.report-callout-section')
       if (reportSheet) {
         gsap.fromTo(
           reportSheet,
-          { clipPath: 'inset(0 0 82% 0)', rotationX: conditions.desktop ? 7 : 0, y: 14 },
+          { rotationX: conditions.desktop ? 5 : 0, y: 12 },
           {
-            clipPath: 'inset(0 0 0% 0)',
             rotationX: 0,
             y: 0,
             ease: 'none',
@@ -480,7 +487,45 @@ export function initLandingMotion(rootElement) {
         )
       }
 
+      const reportCalloutRoute = gsap.utils.toArray('.report-callout-route__path', rootElement)
+      if (reportCallout && reportCalloutRoute.length) {
+        gsap.fromTo(
+          reportCalloutRoute,
+          { strokeDashoffset: 1 },
+          {
+            strokeDashoffset: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: reportCallout,
+              start: 'top 92%',
+              end: 'top 48%',
+              scrub: 0.5,
+              invalidateOnRefresh: true,
+            },
+          },
+        )
+      }
+
+      const calloutEdge = rootElement.querySelector('.report-callout-sheet__edge-shape')
       const civicRoles = rootElement.querySelector('.civic-roles-section')
+      if (calloutEdge && civicRoles) {
+        gsap.fromTo(
+          calloutEdge,
+          { attr: { d: calloutEdge.dataset.closed } },
+          {
+            attr: { d: calloutEdge.getAttribute('d') },
+            ease: 'none',
+            scrollTrigger: {
+              trigger: civicRoles,
+              start: 'top bottom',
+              end: 'top 58%',
+              scrub: 0.5,
+              invalidateOnRefresh: true,
+            },
+          },
+        )
+      }
+
       const civicRoleRows = gsap.utils.toArray('.civic-roles-list li', rootElement)
       const civicRoleWords = gsap.utils.toArray('#civic-roles-title .word-inner', rootElement)
       if (civicRoles && civicRoleRows.length) {
@@ -539,6 +584,49 @@ export function initLandingMotion(rootElement) {
               trigger: activitySection,
               start: 'top 72%',
               toggleActions: 'play none none reverse',
+            },
+          },
+        )
+      }
+
+      const activityRoute = rootElement.querySelector('.activities-route__path')
+      const activityMarkers = gsap.utils.toArray('.activities-route__marker', rootElement)
+      if (activitySection && activityRoute) {
+        const routeTimeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: activitySection,
+            start: 'top 78%',
+            end: 'top 18%',
+            scrub: 0.55,
+            invalidateOnRefresh: true,
+          },
+        })
+        routeTimeline.fromTo(activityRoute, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, ease: 'none' }, 0)
+        activityMarkers.forEach((marker, index) => {
+          routeTimeline.fromTo(
+            marker,
+            { scale: 0.5, transformOrigin: '50% 50%' },
+            { scale: 1, duration: 0.08, ease: 'none' },
+            [0.02, 0.58, 0.94][index],
+          )
+        })
+      }
+
+      const activitiesEdge = rootElement.querySelector('.activities-section__edge-shape')
+      const footer = rootElement.querySelector('.site-footer')
+      if (activitiesEdge && footer) {
+        gsap.fromTo(
+          activitiesEdge,
+          { attr: { d: activitiesEdge.dataset.closed } },
+          {
+            attr: { d: activitiesEdge.getAttribute('d') },
+            ease: 'none',
+            scrollTrigger: {
+              trigger: footer,
+              start: 'top bottom',
+              end: 'top 58%',
+              scrub: 0.5,
+              invalidateOnRefresh: true,
             },
           },
         )

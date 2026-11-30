@@ -215,6 +215,9 @@ Use explicit wording such as “Blood donation camp”. Show organizer, date/tim
 - Do not invent testimonials, impact figures, partners, organization credentials, or public report examples.
 - Describe an activity application as a request until an authorized organization approves it; a pending request is not a reserved place.
 - Use “verified organization” only after platform-admin verification is recorded.
+- State clearly when report submission is unavailable. Frame future actions conditionally until the feature opens.
+- Write customer-facing copy in concrete, conversational English. Lead with a resident's task or benefit, keep sentences short, and remove filler, inflated claims, and generic slogans.
+- Describe NGO, public-sector, and international expansion as a plan until those partnerships or services exist. Name the intended audience without implying an active partnership.
 
 ### Interaction and accessibility (MUST)
 

@@ -325,7 +325,7 @@ function BrandFooter({ showSectionLinks = true }) {
             <Link className="brand-link brand-link--footer" to="/" aria-label="Fixious home">
               <img src={fixiousReverseLogo} alt="Fixious" width="2472" height="558" />
             </Link>
-            <p>Report local problems and find volunteer activities in Islamabad and Rawalpindi.</p>
+            <p>Local reporting, recorded updates and volunteer activities for Islamabad and Rawalpindi.</p>
           </div>
           {showSectionLinks && (
             <nav className="footer-nav" aria-label="Footer navigation">
@@ -519,10 +519,10 @@ export function LandingPage() {
           <div className="hero-layout page-wrap">
             <div className="hero-copy">
               <h1 id="hero-title">
-                <SplitWords text="See a problem? Report it and check for updates." accentWords={['Report']} />
+                <SplitWords text="Report a local issue. Follow its recorded updates." accentWords={['Report']} />
               </h1>
               <p id="about" className="hero-description">
-                Report local problems in Islamabad and Rawalpindi. Check for updates when responsible teams add them. Find volunteer activities posted by organizations approved by Fixious.
+                Fixious is being prepared for Islamabad and Rawalpindi. Reporting is not open yet. When it opens, residents can share a local issue and follow updates a responsible team records. Browse activities shared by participating organizations.
               </p>
               <div className="hero-actions">
                 <ReportProblemLink />
@@ -585,10 +585,10 @@ export function LandingPage() {
           <div className="page-wrap reporting-layout">
             <div className="reporting-intro" id="resources">
               <h2 id="reporting-title">
-                <SplitWords text="From what you notice to what happens next." accentWords={['happens', 'next.']} />
+                <SplitWords text="What happens after you report?" accentWords={['report?']} />
               </h2>
               <p className="reporting-intro__body">
-                Share what you saw. Follow the updates a responsible team records.
+                Start with the issue and its location. A responsible team can record a review or next step.
               </p>
             </div>
 
@@ -608,7 +608,7 @@ export function LandingPage() {
                   </svg>
                   <div className="reporting-step__copy">
                     <h3>Describe the problem</h3>
-                    <p>Tell Fixious what you saw and where it happened.</p>
+                    <p>Describe what happened and add its location.</p>
                   </div>
                 </li>
                 <li>
@@ -621,7 +621,7 @@ export function LandingPage() {
                   </svg>
                   <div className="reporting-step__copy">
                     <h3>Review and next steps</h3>
-                    <p>When a report is reviewed, the responsible team records what happens next.</p>
+                    <p>If reviewed, a responsible team can record a status or next step.</p>
                   </div>
                 </li>
                 <li>
@@ -631,7 +631,7 @@ export function LandingPage() {
                   <span className="reporting-step__number" aria-hidden="true">3</span>
                   <div className="reporting-step__copy">
                     <h3>Follow updates</h3>
-                    <p>Check the latest status and notes recorded for your report.</p>
+                    <p>See the latest status and notes recorded for your report.</p>
                   </div>
                 </li>
               </ol>
@@ -641,37 +641,48 @@ export function LandingPage() {
 
         <section id="report-callout" className="report-callout-section" aria-labelledby="report-callout-title">
           <div className="report-callout-sheet">
+            <svg className="report-callout-route" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
+              <path className="report-callout-route__path report-callout-route__path--desktop" d="M1438 0 C1418 76 1344 72 1308 118 C1276 158 1308 190 1252 232" pathLength="1" />
+              <path className="report-callout-route__path report-callout-route__path--mobile" d="M1438 0 C1344 50 1200 65 1100 108 C1000 150 1200 200 920 246 C850 260 780 275 720 286" pathLength="1" />
+            </svg>
             <div className="page-wrap report-callout-layout">
               <div className="report-callout-copy">
-                <h2 id="report-callout-title">Something needs attention on your street?</h2>
-                <p>Fixious is being built to help people in Islamabad and Rawalpindi report local issues and follow recorded updates.</p>
+                <h2 id="report-callout-title">Noticed an issue on your street?</h2>
+                <p>The form will ask what happened and where. You can return to see any updates a responsible team records.</p>
               </div>
               <div className="report-callout-action">
                 <ReportProblemLink className="report-callout-button" />
-                <p>Report submission is not open yet.</p>
+                <p>Reporting is not open yet.</p>
               </div>
             </div>
+            <svg className="report-callout-sheet__edge" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                className="report-callout-sheet__edge-shape"
+                data-closed="M0 90 C192 90 336 90 536 90 S864 90 1068 90 S1288 90 1440 90 L1440 90 L0 90 Z"
+                d="M0 50 C192 12 336 74 536 47 S864 20 1068 49 S1288 70 1440 34 L1440 90 L0 90 Z"
+              />
+            </svg>
           </div>
         </section>
 
         <section id="civic-roles" className="civic-roles-section" aria-labelledby="civic-roles-title">
           <div className="page-wrap civic-roles-layout">
             <div className="civic-roles-intro">
-              <h2 id="civic-roles-title"><SplitWords text="A clearer civic picture takes all of us." /></h2>
-              <p>Fixious is being built to connect the people who notice an issue with the teams and organizations that can record what happens next.</p>
+              <h2 id="civic-roles-title"><SplitWords text="Who adds what to a report?" /></h2>
+              <p>Residents describe the issue and location. Responsible teams can record a review or status. Community organizations publish volunteer activities.</p>
             </div>
             <ol className="civic-roles-list">
               <li>
                 <h3>Residents</h3>
-                <p>Describe a local issue and where it happened.</p>
+                <p>Add what happened and where.</p>
               </li>
               <li>
                 <h3>Responsible teams</h3>
-                <p>Record a review, status, or next step when one is available.</p>
+                <p>Record a review, status, or next step when available.</p>
               </li>
               <li>
                 <h3>Community organizations</h3>
-                <p>Share activities people can discover and request to join.</p>
+                <p>Publish activities people can browse and request to join.</p>
               </li>
             </ol>
           </div>
@@ -681,19 +692,39 @@ export function LandingPage() {
           <div className="page-wrap activities-layout">
             <div>
               <h2 id="activities-title">
-                <SplitWords text="Good work starts close to home." />
+                <SplitWords text="Volunteer activities in Islamabad and Rawalpindi." />
               </h2>
               <p>
-                Fixious is being built to help people discover activities shared by participating organizations and request to take part.
+                Browse activities posted by participating organizations. Read the details and request to join.
               </p>
             </div>
             <div className="activities-note">
-              <p className="activities-note__lead">Starting here. Growing with local partners.</p>
+              <p className="activities-note__lead">Where Fixious could go next</p>
               <p>
-                We plan to work with NGOs and public organizations, then adapt Fixious for other places with local partners who understand their communities and services.
+                We plan to work with NGOs and public organizations in more Pakistani cities. Later, local partners can help adapt Fixious for other countries.
               </p>
             </div>
           </div>
+          <div className="page-wrap activities-route">
+            <svg className="activities-route__drawing" viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true">
+              <path className="activities-route__path" d="M18 72 C142 72 174 34 304 40 S476 96 598 64 S802 20 982 38" pathLength="1" />
+              <circle className="activities-route__marker" cx="18" cy="72" r="5" />
+              <circle className="activities-route__marker" cx="598" cy="64" r="5" />
+              <circle className="activities-route__marker" cx="982" cy="38" r="5" />
+            </svg>
+            <ol className="activities-route__places" aria-label="Planned geographic growth">
+              <li>Islamabad</li>
+              <li>Rawalpindi</li>
+              <li>Further afield, with local partners</li>
+            </ol>
+          </div>
+          <svg className="activities-section__edge" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              className="activities-section__edge-shape"
+              data-closed="M0 90 C192 90 336 90 536 90 S864 90 1068 90 S1288 90 1440 90 L1440 90 L0 90 Z"
+              d="M0 50 C192 12 336 74 536 47 S864 20 1068 49 S1288 70 1440 34 L1440 90 L0 90 Z"
+            />
+          </svg>
         </section>
 
       </main>
