@@ -30,7 +30,7 @@ function SplitWords({ text, accentWords = [] }) {
   ))
 }
 
-function ReportProblemLink({ className = '' }) {
+function ReportProblemLink({ className = '', status }) {
   const linkRef = useRef(null)
   const navigate = useNavigate()
 
@@ -83,7 +83,10 @@ function ReportProblemLink({ className = '' }) {
   return (
     <Link ref={linkRef} className={`button button--primary report-entry-button ${className}`.trim()} to="/sign-in" onClick={openReportNotice}>
       <span className="report-entry-button__wipe" aria-hidden="true" />
-      <span className="report-entry-button__label">Report a problem</span>
+      <span className="report-entry-button__copy">
+        <span className="report-entry-button__label">Report a problem</span>
+        {status && <span className="report-entry-button__status">{status}</span>}
+      </span>
       <span className="report-entry-button__arrow" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6" /></svg>
       </span>
@@ -325,7 +328,7 @@ function BrandFooter({ showSectionLinks = true }) {
             <Link className="brand-link brand-link--footer" to="/" aria-label="Fixious home">
               <img src={fixiousReverseLogo} alt="Fixious" width="2472" height="558" />
             </Link>
-            <p>Local reporting, recorded updates and volunteer activities for Islamabad and Rawalpindi.</p>
+            <p>Civic reporting and volunteer activities for Islamabad and Rawalpindi.</p>
           </div>
           {showSectionLinks && (
             <nav className="footer-nav" aria-label="Footer navigation">
@@ -519,14 +522,14 @@ export function LandingPage() {
           <div className="hero-layout page-wrap">
             <div className="hero-copy">
               <h1 id="hero-title">
-                <SplitWords text="Report a local issue. Follow its recorded updates." accentWords={['Report']} />
+                <SplitWords text="Report a local issue. Follow the updates teams record." accentWords={['Report']} />
               </h1>
               <p id="about" className="hero-description">
-                Fixious is being prepared for Islamabad and Rawalpindi. Reporting is not open yet. When it opens, residents can share a local issue and follow updates a responsible team records. Browse activities shared by participating organizations.
+                Fixious is preparing to open in Islamabad and Rawalpindi. Reporting is not open yet. When it opens, residents can report an issue and check the status or notes a responsible team records.
               </p>
               <div className="hero-actions">
                 <ReportProblemLink />
-                <a className="button button--text" href="#activities">Find volunteer activities</a>
+                <a className="button button--text" href="#activities">Explore volunteer activities</a>
               </div>
             </div>
 
@@ -588,7 +591,7 @@ export function LandingPage() {
                 <SplitWords text="What happens after you report?" accentWords={['report?']} />
               </h2>
               <p className="reporting-intro__body">
-                Start with the issue and its location. A responsible team can record a review or next step.
+                Residents add the issue and its location. A responsible team may record a review, status, or next step.
               </p>
             </div>
 
@@ -608,7 +611,7 @@ export function LandingPage() {
                   </svg>
                   <div className="reporting-step__copy">
                     <h3>Describe the problem</h3>
-                    <p>Describe what happened and add its location.</p>
+                    <p>Add what happened and where.</p>
                   </div>
                 </li>
                 <li>
@@ -621,7 +624,7 @@ export function LandingPage() {
                   </svg>
                   <div className="reporting-step__copy">
                     <h3>Review and next steps</h3>
-                    <p>If reviewed, a responsible team can record a status or next step.</p>
+                    <p>A responsible team may record a review, status, or next step.</p>
                   </div>
                 </li>
                 <li>
@@ -631,7 +634,7 @@ export function LandingPage() {
                   <span className="reporting-step__number" aria-hidden="true">3</span>
                   <div className="reporting-step__copy">
                     <h3>Follow updates</h3>
-                    <p>See the latest status and notes recorded for your report.</p>
+                    <p>See any status or notes recorded for your report.</p>
                   </div>
                 </li>
               </ol>
@@ -643,16 +646,15 @@ export function LandingPage() {
           <div className="report-callout-sheet">
             <svg className="report-callout-route" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
               <path className="report-callout-route__path report-callout-route__path--desktop" d="M1438 0 C1418 76 1344 72 1308 118 C1276 158 1308 190 1252 232" pathLength="1" />
-              <path className="report-callout-route__path report-callout-route__path--mobile" d="M1438 0 C1344 50 1200 65 1100 108 C1000 150 1200 200 920 246 C850 260 780 275 720 286" pathLength="1" />
+              <path className="report-callout-route__path report-callout-route__path--mobile" d="M1438 0 C1330 48 1240 72 1205 108 C1175 142 1250 152 1360 168" pathLength="1" />
             </svg>
             <div className="page-wrap report-callout-layout">
               <div className="report-callout-copy">
                 <h2 id="report-callout-title">Noticed an issue on your street?</h2>
-                <p>The form will ask what happened and where. You can return to see any updates a responsible team records.</p>
+                <p>Add what happened and where. Check the report for status or notes a responsible team records.</p>
               </div>
               <div className="report-callout-action">
-                <ReportProblemLink className="report-callout-button" />
-                <p>Reporting is not open yet.</p>
+                <ReportProblemLink className="report-callout-button" status="Reporting is not open yet." />
               </div>
             </div>
             <svg className="report-callout-sheet__edge" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
@@ -669,7 +671,7 @@ export function LandingPage() {
           <div className="page-wrap civic-roles-layout">
             <div className="civic-roles-intro">
               <h2 id="civic-roles-title"><SplitWords text="Who adds what to a report?" /></h2>
-              <p>Residents describe the issue and location. Responsible teams can record a review or status. Community organizations publish volunteer activities.</p>
+              <p>Residents submit the report. Responsible teams can add updates. Community organizations post volunteer activities.</p>
             </div>
             <ol className="civic-roles-list">
               <li>
@@ -682,7 +684,7 @@ export function LandingPage() {
               </li>
               <li>
                 <h3>Community organizations</h3>
-                <p>Publish activities people can browse and request to join.</p>
+                <p>Post activities residents can explore and request to join.</p>
               </li>
             </ol>
           </div>
@@ -692,16 +694,16 @@ export function LandingPage() {
           <div className="page-wrap activities-layout">
             <div>
               <h2 id="activities-title">
-                <SplitWords text="Volunteer activities in Islamabad and Rawalpindi." />
+                <SplitWords text="Explore volunteer activities in Islamabad and Rawalpindi." />
               </h2>
               <p>
-                Browse activities posted by participating organizations. Read the details and request to join.
+                See activities posted by organizations. Read the details, then request to join.
               </p>
             </div>
             <div className="activities-note">
-              <p className="activities-note__lead">Where Fixious could go next</p>
+              <p className="activities-note__lead">Beyond Islamabad and Rawalpindi</p>
               <p>
-                We plan to work with NGOs and public organizations in more Pakistani cities. Later, local partners can help adapt Fixious for other countries.
+                We plan to work with NGOs and public organizations in more Pakistani cities, then adapt Fixious with local partners in other countries.
               </p>
             </div>
           </div>
@@ -715,7 +717,7 @@ export function LandingPage() {
             <ol className="activities-route__places" aria-label="Planned geographic growth">
               <li>Islamabad</li>
               <li>Rawalpindi</li>
-              <li>Further afield, with local partners</li>
+              <li>More of Pakistan, then abroad</li>
             </ol>
           </div>
           <svg className="activities-section__edge" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
@@ -760,7 +762,7 @@ export function SignInPlaceholder() {
           </svg>
           <h1 id="report-notice-title" ref={titleRef} tabIndex={-1}>Reporting isn’t open yet.</h1>
           <p>
-            Report submission and sign-in aren’t available yet. Return to Fixious to explore how the service is being built.
+            Report submission and sign-in aren’t available yet. Visit the home page for the reporting steps and volunteer information.
           </p>
           <Link className="button button--primary" to="/">Back to home</Link>
         </div>

@@ -637,15 +637,30 @@
   clip-path: circle(155% at 100% 50%);
 }
 
+.report-entry-button__copy,
 .report-entry-button__label,
+.report-entry-button__status,
 .report-entry-button__arrow {
   position: relative;
   z-index: 1;
 }
 
+.report-entry-button__copy {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  text-align: left;
+}
+
 .report-entry-button__label {
   display: inline-block;
   white-space: nowrap;
+}
+
+.report-entry-button__status {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
 }
 
 .report-entry-button__arrow {
@@ -1414,18 +1429,23 @@
 }
 
 .report-callout-action .button {
-  min-height: 52px;
+  min-height: 72px;
+  justify-content: space-between;
+  padding: 12px 14px 12px 22px;
 }
 
 .report-callout-button {
-  min-width: 224px;
+  min-width: 280px;
 }
 
-.report-callout-action p {
-  margin: 0;
-  color: var(--text-soft-on-light);
-  font-size: 14px;
-  line-height: 1.4;
+.report-callout-button .report-entry-button__label {
+  font-size: 18px;
+}
+
+.report-callout-button .report-entry-button__arrow {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
 }
 
 .report-callout-action .button:focus-visible {
@@ -2224,7 +2244,7 @@
 
   .report-callout-action .button {
     width: 100%;
-    justify-content: center;
+    justify-content: space-between;
   }
 
   .report-callout-button {
