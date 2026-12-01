@@ -19,7 +19,6 @@
 
 # Personal tool settings
 /.impeccable/config.local.json
-/ahmad.md
 
 # Node.js dependencies, generated output, and local secrets
 node_modules/

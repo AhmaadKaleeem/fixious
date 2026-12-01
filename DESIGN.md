@@ -14,6 +14,8 @@ Design for a credible civic service: official but warm, calm and plain during re
 
 **Core principle: trust through visible civic information.** Show what is known, what has happened, when it happened, and who is responsible when that information exists. Never simulate trust with invented statistics, decorative verification badges, or unsupported claims.
 
+Design for ordinary people with varied education, literacy and digital experience, including volunteers and field workers. Use familiar words, short instructions and clear next steps; do not assume specialist knowledge or confidence with digital services.
+
 ### Product truths (MUST)
 
 - A report status must match the actual state recorded by the product or responsible organization.

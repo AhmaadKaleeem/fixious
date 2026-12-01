@@ -1,9 +1,7 @@
-# Fixious
-
 <p align="center">
   <img src="Assets/fixious-logo-primary.png" alt="Fixious" width="420">
 </p>
-
+# Fixious
 **Community coordination and civic issue management.**
 
 Fixious connects citizens, organizations and responsible departments through

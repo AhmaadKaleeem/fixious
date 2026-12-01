@@ -36,6 +36,10 @@ Fixious must not imply that a report has been accepted, assigned, verified or re
 
 ## 3. Users and organizations
 
+### Intended audience and usability
+
+Fixious is for ordinary people with a wide range of education, literacy and digital experience. This includes residents reporting issues, volunteers exploring activities, and field workers updating reports. Use familiar words, short instructions and clear next steps so people can complete essential tasks without specialist knowledge. Do not assume that users are highly educated or experienced with digital services.
+
 ### 3.1 User types
 
 **Citizen**

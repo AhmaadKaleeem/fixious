@@ -1,18 +1,13 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
-import { Link, useNavigate } from 'react-router'
+import { Fragment, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import fixiousLogo from '../../../../Assets/fixious-logo-primary.png'
 import fixiousReverseLogo from '../../../../Assets/fixious-logo-reverse.png'
-import heroPhoto from '../../../../Assets/hero_img.png'
+import heroPhoto from '../../../../Assets/hero_img.webp'
 import navBarPerson from '../../../../Assets/nav_bar (4).png'
-import cleanupTruck from '../../../../Assets/recycling-van.svg'
 import blockedDrainPhoto from '../../../../Assets/05_waste_blocked_storm_drain.webp'
 import sanitationWorkerPhoto from '../../../../Assets/01_sanitation_worker_clearing_blocked_drain.webp'
 import collectionTruckPhoto from '../../../../Assets/04_waste_collection_truck_and_dumping.webp'
-import { animateReportNotice, createHeroPointerParallax, createReportButtonMotion, initLandingMotion, prefersReducedMotion } from './motion.js'
 import './PublicSite.css'
-
-let reportTransitionActive = false
 
 function SplitWords({ text, accentWords = [] }) {
   const words = text.split(' ')
@@ -31,58 +26,8 @@ function SplitWords({ text, accentWords = [] }) {
 }
 
 function ReportProblemLink({ className = '', status }) {
-  const linkRef = useRef(null)
-  const navigate = useNavigate()
-
-  useEffect(() => createReportButtonMotion(linkRef.current), [])
-
-  const openReportNotice = (event) => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    if (reportTransitionActive) {
-      event.preventDefault()
-      return
-    }
-
-    if (typeof document.startViewTransition !== 'function' || prefersReducedMotion()) return
-
-    event.preventDefault()
-    reportTransitionActive = true
-    let didNavigate = false
-    const link = event.currentTarget
-    const bounds = link.getBoundingClientRect()
-    const root = document.documentElement
-    root.style.setProperty('--report-origin-x', `${bounds.left + bounds.width / 2}px`)
-    root.style.setProperty('--report-origin-y', `${bounds.top + bounds.height / 2}px`)
-    link.style.viewTransitionName = 'report-interface'
-
-    const clearTransitionStyles = () => {
-      link.style.viewTransitionName = ''
-      root.style.removeProperty('--report-origin-x')
-      root.style.removeProperty('--report-origin-y')
-      reportTransitionActive = false
-    }
-
-    try {
-      const transition = document.startViewTransition(() => {
-        flushSync(() => navigate('/sign-in'))
-        didNavigate = true
-      })
-      transition.finished.then(
-        clearTransitionStyles,
-        () => {
-          clearTransitionStyles()
-          if (!didNavigate) navigate('/sign-in')
-        },
-      )
-    } catch {
-      clearTransitionStyles()
-      if (!didNavigate) navigate('/sign-in')
-    }
-  }
-
   return (
-    <Link ref={linkRef} className={`button button--primary report-entry-button ${className}`.trim()} to="/sign-in" onClick={openReportNotice}>
-      <span className="report-entry-button__wipe" aria-hidden="true" />
+    <Link className={`button button--primary report-entry-button ${className}`.trim()} to="/sign-in">
       <span className="report-entry-button__copy">
         <span className="report-entry-button__label">Report a problem</span>
         {status && <span className="report-entry-button__status">{status}</span>}
@@ -96,14 +41,13 @@ function ReportProblemLink({ className = '', status }) {
 
 function SiteHeader({ activeSection }) {
   const [menuOpen, setMenuOpen] = useState(() => window.matchMedia('(min-width: 1200px)').matches)
+  const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 48)
   const [hoveredDestination, setHoveredDestination] = useState(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const menuToggle = useRef(null)
   const searchToggle = useRef(null)
   const searchInput = useRef(null)
-  const navLinks = useRef(null)
-  const linkRefs = useRef(new Map())
   const destinations = [
     { id: 'home', label: 'Home', href: '#home' },
     { id: 'report', label: 'Report a problem', to: '/sign-in' },
@@ -123,25 +67,6 @@ function SiteHeader({ activeSection }) {
   const currentDestination = hoveredDestination ?? selectedDestination
   const searchResults = destinations.filter(({ label }) => label.toLowerCase().includes(searchQuery.trim().toLowerCase()))
 
-  const positionIndicator = (id) => {
-    const link = linkRefs.current.get(id)
-    const nav = navLinks.current
-    if (!link || !nav) return
-    const linkBounds = link.getBoundingClientRect()
-    const navBounds = nav.getBoundingClientRect()
-    const center = linkBounds.left - navBounds.left + linkBounds.width / 2
-    nav.style.setProperty('--indicator-center', `${center}px`)
-  }
-
-  useLayoutEffect(() => {
-    positionIndicator(currentDestination)
-    const nav = navLinks.current
-    if (!nav || typeof ResizeObserver === 'undefined') return undefined
-    const observer = new ResizeObserver(() => positionIndicator(currentDestination))
-    observer.observe(nav)
-    return () => observer.disconnect()
-  }, [currentDestination, menuOpen])
-
   useEffect(() => {
     if (searchOpen) searchInput.current?.focus()
   }, [searchOpen])
@@ -151,6 +76,21 @@ function SiteHeader({ activeSection }) {
     const syncMenuToViewport = () => setMenuOpen(desktopQuery.matches)
     desktopQuery.addEventListener('change', syncMenuToViewport)
     return () => desktopQuery.removeEventListener('change', syncMenuToViewport)
+  }, [])
+
+  useEffect(() => {
+    let scheduled = false
+    const updateScrollState = () => {
+      if (scheduled) return
+      scheduled = true
+      window.requestAnimationFrame(() => {
+        setIsScrolled(window.scrollY > 48)
+        scheduled = false
+      })
+    }
+
+    window.addEventListener('scroll', updateScrollState, { passive: true })
+    return () => window.removeEventListener('scroll', updateScrollState)
   }, [])
 
   const selectDestination = () => {
@@ -174,18 +114,8 @@ function SiteHeader({ activeSection }) {
     const props = {
       className: 'site-nav__link' + (currentDestination === id ? ' is-current' : ''),
       'aria-current': selectedDestination === id ? 'location' : undefined,
-      ref: (element) => {
-        if (element) linkRefs.current.set(id, element)
-        else linkRefs.current.delete(id)
-      },
-      onPointerEnter: () => {
-        setHoveredDestination(id)
-        positionIndicator(id)
-      },
-      onFocus: () => {
-        setHoveredDestination(id)
-        positionIndicator(id)
-      },
+      onPointerEnter: () => setHoveredDestination(id),
+      onFocus: () => setHoveredDestination(id),
     }
 
     return to
@@ -194,7 +124,7 @@ function SiteHeader({ activeSection }) {
   }
 
   return (
-    <header className="site-header">
+    <header className="site-header" data-scrolled={isScrolled}>
       <div className="site-header__inner" data-menu-open={menuOpen} data-searching={searchOpen}>
         <Link className="brand-link" to="/" aria-label="Fixious home" onClick={() => selectDestination('home')}>
           <img src={fixiousLogo} alt="Fixious" width="2472" height="558" />
@@ -244,13 +174,9 @@ function SiteHeader({ activeSection }) {
           </svg>
           <div
             id="site-navigation-links"
-            ref={navLinks}
             className="site-nav__links"
             data-open={menuOpen}
           >
-            <span className="site-nav__indicator" aria-hidden="true">
-              <img src={cleanupTruck} alt="" width="112" height="37" />
-            </span>
             {destinations.map(renderDestination)}
           </div>
           <div id="site-section-search" className="site-search-field" role="search">
@@ -363,13 +289,6 @@ function BrandFooter({ showSectionLinks = true }) {
 
 export function LandingPage() {
   const [activeSection, setActiveSection] = useState('')
-  const pageRef = useRef(null)
-  const heroArtRef = useRef(null)
-  const pageScrollbarRef = useRef(null)
-  const pageScrollbarTrackRef = useRef(null)
-  const pageScrollbarThumbRef = useRef(null)
-  const scrollbarDragRef = useRef(null)
-  const pointerHandlersRef = useRef({ onPointerMove: undefined, onPointerLeave: undefined })
 
   useEffect(() => {
     const sections = ['home', 'about', 'reporting', 'report-callout', 'civic-roles', 'activities']
@@ -378,25 +297,6 @@ export function LandingPage() {
 
     const updateActiveSection = () => {
       const scrollRoot = document.scrollingElement ?? document.documentElement
-      const scrollRange = scrollRoot.scrollHeight - scrollRoot.clientHeight
-      const scrollProgress = scrollRange > 0 ? Math.min(1, Math.max(0, scrollRoot.scrollTop / scrollRange)) : 0
-      document.documentElement.style.setProperty('--page-scroll-progress', String(scrollProgress))
-
-      const scrollbar = pageScrollbarRef.current
-      const track = pageScrollbarTrackRef.current
-      const thumb = pageScrollbarThumbRef.current
-      if (scrollbar && track && thumb) {
-        const trackHeight = track.clientHeight
-        const thumbHeight = Math.min(trackHeight, Math.max(44, trackHeight * scrollRoot.clientHeight / scrollRoot.scrollHeight))
-        const thumbTravel = Math.max(0, trackHeight - thumbHeight)
-        const thumbScale = trackHeight > 0 ? thumbHeight / trackHeight : 1
-        thumb.style.transform = `translateY(${thumbTravel * scrollProgress}px) scaleY(${thumbScale})`
-        scrollbar.hidden = scrollRange <= 0
-        scrollbar.setAttribute('aria-disabled', String(scrollRange <= 0))
-        scrollbar.setAttribute('aria-valuenow', String(Math.round(scrollProgress * 100)))
-        scrollbar.setAttribute('aria-valuetext', `${Math.round(scrollProgress * 100)}% of page`)
-      }
-
       const atPageEnd = scrollRoot.scrollTop + scrollRoot.clientHeight >= scrollRoot.scrollHeight - 2
       const currentSection = atPageEnd
         ? sections.at(-1)
@@ -415,105 +315,8 @@ export function LandingPage() {
     }
   }, [])
 
-  const scrollFromPointer = (event, grabOffset) => {
-    const track = pageScrollbarTrackRef.current
-    const scrollRoot = document.scrollingElement ?? document.documentElement
-    if (!track) return
-
-    const trackRect = track.getBoundingClientRect()
-    const thumbHeight = pageScrollbarThumbRef.current?.getBoundingClientRect().height ?? 0
-    const thumbTravel = trackRect.height - thumbHeight
-    const scrollRange = scrollRoot.scrollHeight - scrollRoot.clientHeight
-    if (thumbTravel <= 0 || scrollRange <= 0) return
-
-    const thumbOffset = Math.min(thumbTravel, Math.max(0, event.clientY - trackRect.top - grabOffset))
-    scrollRoot.scrollTop = (thumbOffset / thumbTravel) * scrollRange
-  }
-
-  const handleScrollbarPointerDown = (event) => {
-    if (event.button !== 0) return
-    const thumb = pageScrollbarThumbRef.current
-    const thumbRect = thumb?.getBoundingClientRect()
-    const startedOnThumb = thumbRect && event.clientY >= thumbRect.top && event.clientY <= thumbRect.bottom
-    const grabOffset = startedOnThumb ? event.clientY - thumbRect.top : (thumbRect?.height ?? 44) / 2
-
-    scrollbarDragRef.current = { pointerId: event.pointerId, grabOffset }
-    event.currentTarget.dataset.dragging = 'true'
-    event.currentTarget.focus({ preventScroll: true })
-    event.currentTarget.setPointerCapture(event.pointerId)
-    scrollFromPointer(event, grabOffset)
-    event.preventDefault()
-  }
-
-  const handleScrollbarPointerMove = (event) => {
-    const drag = scrollbarDragRef.current
-    if (drag?.pointerId === event.pointerId) scrollFromPointer(event, drag.grabOffset)
-  }
-
-  const handleScrollbarPointerEnd = (event) => {
-    if (scrollbarDragRef.current?.pointerId !== event.pointerId) return
-    scrollbarDragRef.current = null
-    event.currentTarget.dataset.dragging = 'false'
-  }
-
-  const handleScrollbarKeyDown = (event) => {
-    const scrollRoot = document.scrollingElement ?? document.documentElement
-    const pageStep = scrollRoot.clientHeight * 0.85
-    let nextScrollTop
-
-    switch (event.key) {
-      case 'ArrowDown': nextScrollTop = scrollRoot.scrollTop + 48; break
-      case 'ArrowUp': nextScrollTop = scrollRoot.scrollTop - 48; break
-      case 'PageDown': nextScrollTop = scrollRoot.scrollTop + pageStep; break
-      case 'PageUp': nextScrollTop = scrollRoot.scrollTop - pageStep; break
-      case 'Home': nextScrollTop = 0; break
-      case 'End': nextScrollTop = scrollRoot.scrollHeight; break
-      default: return
-    }
-
-    event.preventDefault()
-    scrollRoot.scrollTop = nextScrollTop
-  }
-
-  useLayoutEffect(() => {
-    document.documentElement.classList.add('fixious-custom-scrollbar')
-    const cleanupMotion = initLandingMotion(pageRef.current)
-    pointerHandlersRef.current = createHeroPointerParallax(heroArtRef.current)
-    return () => {
-      cleanupMotion()
-      pointerHandlersRef.current = { onPointerMove: undefined, onPointerLeave: undefined }
-      document.documentElement.classList.remove('fixious-custom-scrollbar')
-    }
-  }, [])
-
   return (
-    <div ref={pageRef} className="landing-page">
-      <div className="page-scroll-indicator" aria-hidden="true">
-        <span className="page-scroll-indicator__fill" />
-      </div>
-      <div
-        ref={pageScrollbarRef}
-        className="page-scrollbar"
-        role="scrollbar"
-        aria-label="Page scroll position"
-        aria-controls="main-content"
-        aria-orientation="vertical"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-valuenow="0"
-        aria-valuetext="0% of page"
-        tabIndex={0}
-        onKeyDown={handleScrollbarKeyDown}
-        onPointerDown={handleScrollbarPointerDown}
-        onPointerMove={handleScrollbarPointerMove}
-        onPointerUp={handleScrollbarPointerEnd}
-        onPointerCancel={handleScrollbarPointerEnd}
-        onLostPointerCapture={handleScrollbarPointerEnd}
-      >
-        <span ref={pageScrollbarTrackRef} className="page-scrollbar__track" aria-hidden="true">
-          <span ref={pageScrollbarThumbRef} className="page-scrollbar__thumb" />
-        </span>
-      </div>
+    <div className="landing-page">
       <a className="skip-link" href="#main-content">Skip to content</a>
       <SiteHeader activeSection={activeSection} />
 
@@ -533,32 +336,17 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div
-              ref={heroArtRef}
-              className="hero-art"
-              onPointerMove={(event) => pointerHandlersRef.current.onPointerMove?.(event)}
-              onPointerLeave={() => pointerHandlersRef.current.onPointerLeave?.()}
-            >
+            <div className="hero-art">
               <div className="hero-art__circle" aria-hidden="true" />
-              <svg className="hero-art__ring" viewBox="0 0 100 100" aria-hidden="true">
-                <circle cx="50" cy="50" r="49" pathLength="308" />
-              </svg>
-              <span className="hero-art__orbiting-dot" aria-hidden="true"><i /></span>
-              <div className="hero-art__scroll-layer">
-                <div className="hero-art__mouse-layer">
-                  <div className="hero-art__float-layer">
-                    <img
-                      className="hero-art__photo"
-                      src={heroPhoto}
-                      alt="Illustrative photograph of a woman in traditional Pakistani clothing with Faisal Mosque and Margalla Hills behind her."
-                      width="1230"
-                      height="1278"
-                      fetchPriority="high"
-                      decoding="async"
-                    />
-                  </div>
-                </div>
-              </div>
+              <img
+                className="hero-art__photo"
+                src={heroPhoto}
+                alt="Illustrative photograph of a woman in traditional Pakistani clothing with Faisal Mosque and Margalla Hills behind her."
+                width="1230"
+                height="1278"
+                fetchPriority="high"
+                decoding="async"
+              />
             </div>
           </div>
         </section>
@@ -720,13 +508,6 @@ export function LandingPage() {
               <li>More of Pakistan, then abroad</li>
             </ol>
           </div>
-          <svg className="activities-section__edge" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
-            <path
-              className="activities-section__edge-shape"
-              data-closed="M0 90 C192 90 336 90 536 90 S864 90 1068 90 S1288 90 1440 90 L1440 90 L0 90 Z"
-              d="M0 50 C192 12 336 74 536 47 S864 20 1068 49 S1288 70 1440 34 L1440 90 L0 90 Z"
-            />
-          </svg>
         </section>
 
       </main>
@@ -737,10 +518,8 @@ export function LandingPage() {
 }
 
 export function SignInPlaceholder() {
-  const noticeRef = useRef(null)
   const titleRef = useRef(null)
 
-  useEffect(() => animateReportNotice(noticeRef.current), [])
   useEffect(() => titleRef.current?.focus({ preventScroll: true }), [])
 
   return (
@@ -754,12 +533,8 @@ export function SignInPlaceholder() {
           <Link className="sign-in-return" to="/">Back to home</Link>
         </div>
       </header>
-      <main id="main-content" className="sign-in-notice" style={{ viewTransitionName: 'report-interface' }}>
-        <div ref={noticeRef} className="sign-in-notice__content">
-          <svg className="sign-in-notice__route" viewBox="0 0 180 54" aria-hidden="true">
-            <path className="sign-in-notice__route-path" d="M4 42 C38 42 42 12 78 12 S118 42 176 12" pathLength="1" />
-            <circle cx="176" cy="12" r="5" />
-          </svg>
+      <main id="main-content" className="sign-in-notice">
+        <div className="sign-in-notice__content">
           <h1 id="report-notice-title" ref={titleRef} tabIndex={-1}>Reporting isn’t open yet.</h1>
           <p>
             Report submission and sign-in aren’t available yet. Visit the home page for the reporting steps and volunteer information.

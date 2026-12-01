@@ -8,6 +8,7 @@ This register records approved decisions and deferred choices. Approved starting
 | Platform direction | Finalized | Desktop-first responsive web; mobile app may be considered later. |
 | Language | Finalized | English first; preserve the option for future Urdu/RTL. |
 | Product tone | Finalized | Official but warm; calm reporting and warmer community pages. |
+| Intended audience | Finalized | Ordinary people with varied education, literacy and digital experience, including volunteers and field workers; use familiar words and clear next steps. |
 | Core trust model | Finalized | Truthful report status and recorded event history. |
 | Brand colours and status shapes | Finalized | Preserve supplied tokens and semantic status colour/shape pairs. |
 | Accessibility | Approved baseline | Semantic controls, keyboard operation, visible focus, reduced motion, non-colour status cues, WCAG 2.2 AA contrast and target-size guidance; see DESIGN.md ?6. |
@@ -21,7 +22,7 @@ This register records approved decisions and deferred choices. Approved starting
 | Navigation | Public landing reviewed; portal navigation pending | Top navigation for public pages; sidebar only for sufficiently complex signed-in workspaces. Landing navigation has centered section links, active-section feedback, and an accessible responsive menu; signed-in portal navigation has not been implemented. |
 | Component radii | Approved baseline; unvalidated | 4/6/8/12px by component purpose; avoid universal card containers. |
 | Iconography | Deferred | No library selected. Select one outline family only when implementation has a concrete need. |
-| Motion | Landing page reviewed | Coordinated entrance and navigation feedback use short transitions with a reduced-motion path; see the landing-page evidence in docs/design-audit.md. |
+| Motion | Landing page reviewed | Keep useful, restrained transitions with a reduced-motion path. The moving truck navigation marker and animated footer edge have been removed; see docs/design-audit.md. |
 | Responsive breakpoints | Landing page reviewed; other layouts pending | Gutter ranges in DESIGN.md ?4; landing layout reviewed at 320, 390, 768, 1024, and 1440px. Review other layouts at 320, 375, 768, 1024, 1280 and 1440px. |
 | 60/30/10 application | Approved | Page-composition guidance, not a literal pixel quota; task screens must remain readable and usable. |
 | Dark mode | Deferred | Do not implement without a separate design. |
