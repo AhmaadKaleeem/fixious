@@ -63,7 +63,7 @@ The installed `graphify` CLI writes local code-map outputs to the ignored `graph
 
 The harness reference describes five parts: instructions, tools, environment, state, and feedback. This repository now documents the first four and points to existing verification scripts for feedback; it has no root CI or unified verification command yet.
 
-The local `.impeccable/config.local.json` records detector-hook consent as declined. No automatic design detector hook is active; preserve that setting unless the user changes it. Use Impeccable's manual detector only after relevant UI files change.
+The local `.impeccable/config.local.json` records detector-hook consent as accepted, and `.agents/hooks.json` wires Impeccable's detector to supported edit tools and the stop event. Keep the Fixious rule documents as the pre-work source of truth; the detector is a post-edit check, not a replacement for loading design rules before work.
 
 Existing `.claude/agents/` and `.cursor/agents/` files and the OpenCode Impeccable command are tool-specific design helpers. They remain in place; the shared engineering rules stay in `AGENTS.md` and its linked references.
 

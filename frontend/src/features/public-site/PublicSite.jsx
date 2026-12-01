@@ -41,7 +41,7 @@ function ReportProblemLink({ className = '', status }) {
 
 function SiteHeader({ activeSection }) {
   const [menuOpen, setMenuOpen] = useState(() => window.matchMedia('(min-width: 1200px)').matches)
-  const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 48)
+  const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 72)
   const [hoveredDestination, setHoveredDestination] = useState(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -84,7 +84,8 @@ function SiteHeader({ activeSection }) {
       if (scheduled) return
       scheduled = true
       window.requestAnimationFrame(() => {
-        setIsScrolled(window.scrollY > 48)
+        const scrollY = window.scrollY
+        setIsScrolled((wasScrolled) => wasScrolled ? scrollY > 24 : scrollY > 72)
         scheduled = false
       })
     }
@@ -169,9 +170,6 @@ function SiteHeader({ activeSection }) {
             if (!event.currentTarget.contains(event.relatedTarget)) setHoveredDestination(null)
           }}
         >
-          <svg className="site-nav__road" viewBox="0 0 600 44" preserveAspectRatio="none" aria-hidden="true">
-            <path fill="var(--amber)" d="M 20 42 Q 300 4 580 42 Q 300 8.5 20 42 Z" />
-          </svg>
           <div
             id="site-navigation-links"
             className="site-nav__links"
@@ -338,6 +336,10 @@ export function LandingPage() {
 
             <div className="hero-art">
               <div className="hero-art__circle" aria-hidden="true" />
+              <svg className="hero-art__ring" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="49" pathLength="308" />
+              </svg>
+              <span className="hero-art__orbiting-dot" aria-hidden="true"><i /></span>
               <img
                 className="hero-art__photo"
                 src={heroPhoto}
@@ -391,7 +393,7 @@ export function LandingPage() {
               <ol className="reporting-steps">
                 <li>
                   <figure className="reporting-step__photo reporting-step__photo--one">
-                    <img src={blockedDrainPhoto} alt="Water and debris flowing through a blocked storm drain." width="894" height="894" loading="lazy" decoding="async" />
+                    <img src={blockedDrainPhoto} alt="Water and debris flowing through a blocked storm drain." width="894" height="894" loading="lazy" decoding="async" draggable="false" />
                   </figure>
                   <span className="reporting-step__number" aria-hidden="true">1</span>
                   <svg className="reporting-step__connector" viewBox="0 0 36 100" preserveAspectRatio="none" aria-hidden="true">
@@ -404,7 +406,7 @@ export function LandingPage() {
                 </li>
                 <li>
                   <figure className="reporting-step__photo reporting-step__photo--two">
-                    <img src={sanitationWorkerPhoto} alt="A sanitation worker clearing debris from a roadside drain." width="1456" height="816" loading="lazy" decoding="async" />
+                    <img src={sanitationWorkerPhoto} alt="A sanitation worker clearing debris from a roadside drain." width="1456" height="816" loading="lazy" decoding="async" draggable="false" />
                   </figure>
                   <span className="reporting-step__number" aria-hidden="true">2</span>
                   <svg className="reporting-step__connector" viewBox="0 0 36 100" preserveAspectRatio="none" aria-hidden="true">
@@ -417,7 +419,7 @@ export function LandingPage() {
                 </li>
                 <li>
                   <figure className="reporting-step__photo reporting-step__photo--three">
-                    <img src={collectionTruckPhoto} alt="A municipal waste collection truck at a collection site." width="894" height="894" loading="lazy" decoding="async" />
+                    <img src={collectionTruckPhoto} alt="A municipal waste collection truck at a collection site." width="894" height="894" loading="lazy" decoding="async" draggable="false" />
                   </figure>
                   <span className="reporting-step__number" aria-hidden="true">3</span>
                   <div className="reporting-step__copy">
