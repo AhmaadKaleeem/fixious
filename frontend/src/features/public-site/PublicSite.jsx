@@ -2,11 +2,11 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import fixiousLogo from '../../../../Assets/fixious-logo-primary.webp'
 import fixiousReverseLogo from '../../../../Assets/fixious-logo-reverse.webp'
-import heroPhoto from '../../../../Assets/hero_img.webp'
+import heroPhoto from '../../../../Assets/hero_img-optimized.webp'
 import navBarPerson from '../../../../Assets/nav_bar (4).webp'
-import blockedDrainPhoto from '../../../../Assets/05_waste_blocked_storm_drain.webp'
-import sanitationWorkerPhoto from '../../../../Assets/01_sanitation_worker_clearing_blocked_drain.webp'
-import collectionTruckPhoto from '../../../../Assets/04_waste_collection_truck_and_dumping.webp'
+import blockedDrainPhoto from '../../../../Assets/05_waste_blocked_storm_drain-optimized.webp'
+import sanitationWorkerPhoto from '../../../../Assets/01_sanitation_worker_clearing_blocked_drain-optimized.webp'
+import collectionTruckPhoto from '../../../../Assets/04_waste_collection_truck_and_dumping-optimized.webp'
 import './PublicSite.css'
 
 function useImageLoadingState() {
@@ -147,7 +147,7 @@ function SiteHeader({ activeSection }) {
     <header className="site-header" data-scrolled={isScrolled}>
       <div className="site-header__inner" data-menu-open={menuOpen} data-searching={searchOpen}>
         <Link className="brand-link" to="/" aria-label="Fixious home" onClick={() => selectDestination('home')}>
-          <img src={fixiousLogo} alt="Fixious" width="2472" height="558" />
+          <img src={fixiousLogo} alt="Fixious" width="744" height="168" />
         </Link>
 
         <span className="site-header__figure" data-image-state={headerPortrait.imageState} aria-hidden="true">
@@ -276,7 +276,7 @@ function BrandFooter({ showSectionLinks = true }) {
         <div className="site-footer__main">
           <div className="site-footer__brand">
             <Link className="brand-link brand-link--footer" to="/" aria-label="Fixious home">
-              <img src={fixiousReverseLogo} alt="Fixious" width="2472" height="558" />
+              <img src={fixiousReverseLogo} alt="Fixious" width="744" height="168" />
             </Link>
             <p>Civic reporting and volunteer activities for Islamabad and Rawalpindi.</p>
           </div>

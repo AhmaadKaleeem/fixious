@@ -213,7 +213,6 @@
 
 .site-header__figure[data-image-state='loading'] .site-header__figure-placeholder {
   opacity: 0.8;
-  animation: image-loading-pulse 900ms ease-in-out infinite alternate;
 }
 
 .site-header__figure-edge {
@@ -913,7 +912,6 @@
 
 .hero-art[data-image-state='loading']::after {
   opacity: 0.8;
-  animation: image-loading-sheen 1.1s ease-in-out infinite;
 }
 
 .button--text {
@@ -1099,7 +1097,6 @@
 
 .reporting-step__photo[data-image-state='loading']::before {
   opacity: 1;
-  animation: image-loading-sheen 1.1s ease-in-out infinite;
 }
 
 .reporting-step__photo[data-image-state='error'] {
@@ -1121,23 +1118,7 @@
   transform: scale(1.38);
 }
 
-@keyframes image-loading-sheen {
-  from { background-position: 100% 0; }
-  to { background-position: -120% 0; }
-}
-
-@keyframes image-loading-pulse {
-  from { opacity: 0.42; }
-  to { opacity: 0.86; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .site-header__figure[data-image-state='loading'] .site-header__figure-placeholder,
-  .hero-art[data-image-state='loading']::after,
-  .reporting-step__photo[data-image-state='loading']::before {
-    animation: none;
-  }
-
   .site-header__figure-placeholder,
   .hero-art::after,
   .reporting-step__photo::before {
