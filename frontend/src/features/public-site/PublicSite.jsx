@@ -1,13 +1,31 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import fixiousLogo from '../../../../Assets/fixious-logo-primary.png'
-import fixiousReverseLogo from '../../../../Assets/fixious-logo-reverse.png'
+import fixiousLogo from '../../../../Assets/fixious-logo-primary.webp'
+import fixiousReverseLogo from '../../../../Assets/fixious-logo-reverse.webp'
 import heroPhoto from '../../../../Assets/hero_img.webp'
-import navBarPerson from '../../../../Assets/nav_bar (4).png'
+import navBarPerson from '../../../../Assets/nav_bar (4).webp'
 import blockedDrainPhoto from '../../../../Assets/05_waste_blocked_storm_drain.webp'
 import sanitationWorkerPhoto from '../../../../Assets/01_sanitation_worker_clearing_blocked_drain.webp'
 import collectionTruckPhoto from '../../../../Assets/04_waste_collection_truck_and_dumping.webp'
 import './PublicSite.css'
+
+function useImageLoadingState() {
+  const imageRef = useRef(null)
+  const [imageState, setImageState] = useState('loading')
+
+  useEffect(() => {
+    const image = imageRef.current
+    if (!image?.complete) return
+    setImageState(image.naturalWidth > 0 ? 'ready' : 'error')
+  }, [])
+
+  return {
+    imageRef,
+    imageState,
+    markImageReady: () => setImageState('ready'),
+    markImageFailed: () => setImageState('error'),
+  }
+}
 
 function SplitWords({ text, accentWords = [] }) {
   const words = text.split(' ')
@@ -48,6 +66,7 @@ function SiteHeader({ activeSection }) {
   const menuToggle = useRef(null)
   const searchToggle = useRef(null)
   const searchInput = useRef(null)
+  const headerPortrait = useImageLoadingState()
   const destinations = [
     { id: 'home', label: 'Home', href: '#home' },
     { id: 'report', label: 'Report a problem', to: '/sign-in' },
@@ -131,7 +150,7 @@ function SiteHeader({ activeSection }) {
           <img src={fixiousLogo} alt="Fixious" width="2472" height="558" />
         </Link>
 
-        <span className="site-header__figure" aria-hidden="true">
+        <span className="site-header__figure" data-image-state={headerPortrait.imageState} aria-hidden="true">
           <svg className="site-header__figure-svg" viewBox="270 320 330 205" role="presentation">
             <defs>
               <clipPath id="site-header-dome-clip">
@@ -143,9 +162,16 @@ function SiteHeader({ activeSection }) {
                 className="site-header__figure-fill"
                 d="M280 413 A171 171 0 0 1 590 427 C560 462 505 497 440 512 C400 520 360 515 340 492 C322 470 305 428 280 413 Z"
               />
+              <path
+                className="site-header__figure-placeholder"
+                d="M280 413 A171 171 0 0 1 590 427 C560 462 505 497 440 512 C400 520 360 515 340 492 C322 470 305 428 280 413 Z"
+              />
               <image
                 className="site-header__figure-photo"
                 href={navBarPerson}
+                ref={headerPortrait.imageRef}
+                onLoad={headerPortrait.markImageReady}
+                onError={headerPortrait.markImageFailed}
                 x="305"
                 y="362"
                 width="290"
@@ -287,20 +313,50 @@ function BrandFooter({ showSectionLinks = true }) {
 
 export function LandingPage() {
   const [activeSection, setActiveSection] = useState('')
+  const heroImage = useImageLoadingState()
+  const firstReportImage = useImageLoadingState()
+  const secondReportImage = useImageLoadingState()
+  const thirdReportImage = useImageLoadingState()
+  const pageScrollbarRef = useRef(null)
+  const pageScrollbarTrackRef = useRef(null)
+  const pageScrollbarThumbRef = useRef(null)
+  const scrollbarDragRef = useRef(null)
 
   useEffect(() => {
     const sections = ['home', 'about', 'reporting', 'report-callout', 'civic-roles', 'activities']
       .map((id) => document.getElementById(id))
       .filter(Boolean)
 
+    let frame = 0
     const updateActiveSection = () => {
-      const scrollRoot = document.scrollingElement ?? document.documentElement
-      const atPageEnd = scrollRoot.scrollTop + scrollRoot.clientHeight >= scrollRoot.scrollHeight - 2
-      const currentSection = atPageEnd
-        ? sections.at(-1)
-        : sections.filter((section) => section.getBoundingClientRect().top <= 140).at(-1)
+      if (frame) return
+      frame = window.requestAnimationFrame(() => {
+        frame = 0
+        const scrollRoot = document.scrollingElement ?? document.documentElement
+        const scrollRange = scrollRoot.scrollHeight - scrollRoot.clientHeight
+        const scrollProgress = scrollRange > 0 ? Math.min(1, Math.max(0, scrollRoot.scrollTop / scrollRange)) : 0
+        document.documentElement.style.setProperty('--page-scroll-progress', String(scrollProgress))
 
-      setActiveSection(currentSection?.id ?? '')
+        const scrollbar = pageScrollbarRef.current
+        const track = pageScrollbarTrackRef.current
+        const thumb = pageScrollbarThumbRef.current
+        if (scrollbar && track && thumb) {
+          const trackHeight = track.clientHeight
+          const thumbHeight = Math.min(trackHeight, Math.max(44, trackHeight * scrollRoot.clientHeight / scrollRoot.scrollHeight))
+          const thumbTravel = Math.max(0, trackHeight - thumbHeight)
+          thumb.style.transform = `translateY(${thumbTravel * scrollProgress}px) scaleY(${trackHeight ? thumbHeight / trackHeight : 1})`
+          scrollbar.hidden = scrollRange <= 0
+          scrollbar.setAttribute('aria-disabled', String(scrollRange <= 0))
+          scrollbar.setAttribute('aria-valuenow', String(Math.round(scrollProgress * 100)))
+          scrollbar.setAttribute('aria-valuetext', `${Math.round(scrollProgress * 100)}% of page`)
+        }
+        const atPageEnd = scrollRoot.scrollTop + scrollRoot.clientHeight >= scrollRoot.scrollHeight - 2
+        const currentSection = atPageEnd
+          ? sections.at(-1)
+          : sections.filter((section) => section.getBoundingClientRect().top <= 140).at(-1)
+
+        setActiveSection(currentSection?.id ?? '')
+      })
     }
 
     window.addEventListener('scroll', updateActiveSection, { passive: true })
@@ -308,13 +364,94 @@ export function LandingPage() {
     updateActiveSection()
 
     return () => {
+      window.cancelAnimationFrame(frame)
       window.removeEventListener('scroll', updateActiveSection)
       window.removeEventListener('resize', updateActiveSection)
     }
   }, [])
 
+  const scrollFromPointer = (event, grabOffset) => {
+    const track = pageScrollbarTrackRef.current
+    const scrollRoot = document.scrollingElement ?? document.documentElement
+    if (!track) return
+    const trackRect = track.getBoundingClientRect()
+    const thumbHeight = pageScrollbarThumbRef.current?.getBoundingClientRect().height ?? 0
+    const thumbTravel = trackRect.height - thumbHeight
+    const scrollRange = scrollRoot.scrollHeight - scrollRoot.clientHeight
+    if (thumbTravel <= 0 || scrollRange <= 0) return
+    const thumbOffset = Math.min(thumbTravel, Math.max(0, event.clientY - trackRect.top - grabOffset))
+    scrollRoot.scrollTop = (thumbOffset / thumbTravel) * scrollRange
+  }
+
+  const handleScrollbarPointerDown = (event) => {
+    if (event.button !== 0) return
+    const thumbRect = pageScrollbarThumbRef.current?.getBoundingClientRect()
+    const startedOnThumb = thumbRect && event.clientY >= thumbRect.top && event.clientY <= thumbRect.bottom
+    const grabOffset = startedOnThumb ? event.clientY - thumbRect.top : (thumbRect?.height ?? 44) / 2
+    scrollbarDragRef.current = { pointerId: event.pointerId, grabOffset }
+    event.currentTarget.dataset.dragging = 'true'
+    event.currentTarget.focus({ preventScroll: true })
+    event.currentTarget.setPointerCapture(event.pointerId)
+    scrollFromPointer(event, grabOffset)
+    event.preventDefault()
+  }
+
+  const handleScrollbarPointerMove = (event) => {
+    const drag = scrollbarDragRef.current
+    if (drag?.pointerId === event.pointerId) scrollFromPointer(event, drag.grabOffset)
+  }
+
+  const handleScrollbarPointerEnd = (event) => {
+    if (scrollbarDragRef.current?.pointerId !== event.pointerId) return
+    scrollbarDragRef.current = null
+    event.currentTarget.dataset.dragging = 'false'
+  }
+
+  const handleScrollbarKeyDown = (event) => {
+    const scrollRoot = document.scrollingElement ?? document.documentElement
+    const pageStep = scrollRoot.clientHeight * 0.85
+    const movements = {
+      ArrowDown: scrollRoot.scrollTop + 48,
+      ArrowUp: scrollRoot.scrollTop - 48,
+      PageDown: scrollRoot.scrollTop + pageStep,
+      PageUp: scrollRoot.scrollTop - pageStep,
+      Home: 0,
+      End: scrollRoot.scrollHeight,
+    }
+    if (!(event.key in movements)) return
+    event.preventDefault()
+    scrollRoot.scrollTop = movements[event.key]
+  }
+
+  useEffect(() => {
+    document.documentElement.classList.add('fixious-custom-scrollbar')
+    return () => document.documentElement.classList.remove('fixious-custom-scrollbar')
+  }, [])
+
   return (
     <div className="landing-page">
+      <div className="page-scroll-indicator" aria-hidden="true"><span className="page-scroll-indicator__fill" /></div>
+      <div
+        ref={pageScrollbarRef}
+        className="page-scrollbar"
+        role="scrollbar"
+        aria-label="Page scroll position"
+        aria-controls="main-content"
+        aria-orientation="vertical"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+        aria-valuetext="0% of page"
+        tabIndex={0}
+        onKeyDown={handleScrollbarKeyDown}
+        onPointerDown={handleScrollbarPointerDown}
+        onPointerMove={handleScrollbarPointerMove}
+        onPointerUp={handleScrollbarPointerEnd}
+        onPointerCancel={handleScrollbarPointerEnd}
+        onLostPointerCapture={handleScrollbarPointerEnd}
+      >
+        <span ref={pageScrollbarTrackRef} className="page-scrollbar__track" aria-hidden="true"><span ref={pageScrollbarThumbRef} className="page-scrollbar__thumb" /></span>
+      </div>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <SiteHeader activeSection={activeSection} />
 
@@ -334,7 +471,7 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="hero-art">
+              <div className="hero-art" data-image-state={heroImage.imageState}>
               <div className="hero-art__circle" aria-hidden="true" />
               <svg className="hero-art__ring" viewBox="0 0 100 100" aria-hidden="true">
                 <circle cx="50" cy="50" r="49" pathLength="308" />
@@ -343,6 +480,9 @@ export function LandingPage() {
               <img
                 className="hero-art__photo"
                 src={heroPhoto}
+                ref={heroImage.imageRef}
+                onLoad={heroImage.markImageReady}
+                onError={heroImage.markImageFailed}
                 alt="Illustrative photograph of a woman in traditional Pakistani clothing with Faisal Mosque and Margalla Hills behind her."
                 width="1230"
                 height="1278"
@@ -392,8 +532,8 @@ export function LandingPage() {
               </svg>
               <ol className="reporting-steps">
                 <li>
-                  <figure className="reporting-step__photo reporting-step__photo--one">
-                    <img src={blockedDrainPhoto} alt="Water and debris flowing through a blocked storm drain." width="894" height="894" loading="lazy" decoding="async" draggable="false" />
+                  <figure className="reporting-step__photo reporting-step__photo--one" data-image-state={firstReportImage.imageState}>
+                    <img ref={firstReportImage.imageRef} onLoad={firstReportImage.markImageReady} onError={firstReportImage.markImageFailed} src={blockedDrainPhoto} alt="Water and debris flowing through a blocked storm drain." width="894" height="894" loading="lazy" decoding="async" draggable="false" />
                   </figure>
                   <span className="reporting-step__number" aria-hidden="true">1</span>
                   <svg className="reporting-step__connector" viewBox="0 0 36 100" preserveAspectRatio="none" aria-hidden="true">
@@ -405,8 +545,8 @@ export function LandingPage() {
                   </div>
                 </li>
                 <li>
-                  <figure className="reporting-step__photo reporting-step__photo--two">
-                    <img src={sanitationWorkerPhoto} alt="A sanitation worker clearing debris from a roadside drain." width="1456" height="816" loading="lazy" decoding="async" draggable="false" />
+                  <figure className="reporting-step__photo reporting-step__photo--two" data-image-state={secondReportImage.imageState}>
+                    <img ref={secondReportImage.imageRef} onLoad={secondReportImage.markImageReady} onError={secondReportImage.markImageFailed} src={sanitationWorkerPhoto} alt="A sanitation worker clearing debris from a roadside drain." width="1456" height="816" loading="lazy" decoding="async" draggable="false" />
                   </figure>
                   <span className="reporting-step__number" aria-hidden="true">2</span>
                   <svg className="reporting-step__connector" viewBox="0 0 36 100" preserveAspectRatio="none" aria-hidden="true">
@@ -418,8 +558,8 @@ export function LandingPage() {
                   </div>
                 </li>
                 <li>
-                  <figure className="reporting-step__photo reporting-step__photo--three">
-                    <img src={collectionTruckPhoto} alt="A municipal waste collection truck at a collection site." width="894" height="894" loading="lazy" decoding="async" draggable="false" />
+                  <figure className="reporting-step__photo reporting-step__photo--three" data-image-state={thirdReportImage.imageState}>
+                    <img ref={thirdReportImage.imageRef} onLoad={thirdReportImage.markImageReady} onError={thirdReportImage.markImageFailed} src={collectionTruckPhoto} alt="A municipal waste collection truck at a collection site." width="894" height="894" loading="lazy" decoding="async" draggable="false" />
                   </figure>
                   <span className="reporting-step__number" aria-hidden="true">3</span>
                   <div className="reporting-step__copy">

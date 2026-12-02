@@ -16,7 +16,51 @@
     <title>Fixious | Civic reporting in Islamabad and Rawalpindi</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main aria-label="Loading Fixious public site" style="box-sizing:border-box;min-height:100vh;padding:24px;background:#EDF2E6;color:#0F2E26;font-family:Arial,sans-serif">
+        <div style="height:30px;width:132px;border-radius:5px;background:#CBD8C4" aria-hidden="true"></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,32%);gap:32px;align-items:center;max-width:1080px;margin:15vh auto 0">
+          <div>
+            <div style="height:14px;width:106px;margin-bottom:18px;border-radius:4px;background:#CBD8C4" aria-hidden="true"></div>
+            <div style="height:34px;max-width:480px;margin-bottom:12px;border-radius:5px;background:#CBD8C4" aria-hidden="true"></div>
+            <div style="height:16px;max-width:360px;border-radius:4px;background:#CBD8C4" aria-hidden="true"></div>
+          </div>
+          <div style="aspect-ratio:1;border-radius:48%;background:#CBD8C4" aria-hidden="true"></div>
+        </div>
+        <p role="status" style="max-width:1080px;margin:48px auto 0;color:#3E5A4F;font-size:14px">Loading the Fixious public site…</p>
+      </main>
+    </div>
+    <noscript>
+      <style>#root{display:none!important}</style>
+      <main style="box-sizing:border-box;min-height:100vh;padding:32px 24px;background:#EDF2E6;color:#0F2E26;font-family:Arial,sans-serif;line-height:1.6">
+        <header id="home" style="max-width:760px;margin:0 auto 32px">
+          <p style="margin:0 0 8px;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Fixious · Islamabad and Rawalpindi</p>
+          <h1 style="margin:0;font-size:clamp(32px,6vw,56px);line-height:1.08">A clearer way to follow local issues.</h1>
+          <p>Fixious connects residents, community organizations and responsible teams through civic reports and volunteer activities.</p>
+          <nav aria-label="Page sections" style="display:flex;flex-wrap:wrap;gap:16px">
+            <a href="#reporting-status">Reporting availability</a>
+            <a href="#about">About Fixious</a>
+            <a href="#resources">How it works</a>
+          </nav>
+        </header>
+        <section id="reporting-status" aria-labelledby="reporting-heading" style="max-width:760px;margin:0 auto 24px;padding:20px;background:#fff;border:1px solid #CBD8C4;border-radius:12px">
+          <h2 id="reporting-heading" style="margin-top:0">Reporting availability</h2>
+          <p>Online reporting is not open yet. Fixious is preparing its public service for Islamabad and Rawalpindi.</p>
+        </section>
+        <section id="about" aria-labelledby="about-heading" style="max-width:760px;margin:0 auto 24px">
+          <h2 id="about-heading">About Fixious</h2>
+          <p>Residents will be able to report local problems and follow updates recorded by responsible teams. Community organizations can share volunteer activities for people to discover.</p>
+        </section>
+        <section id="resources" aria-labelledby="resources-heading" style="max-width:760px;margin:0 auto">
+          <h2 id="resources-heading">How it works</h2>
+          <ol>
+            <li>Describe a local problem and where it happened.</li>
+            <li>A responsible team may record a review, status or next step.</li>
+            <li>Follow any updates recorded for the report.</li>
+          </ol>
+        </section>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
