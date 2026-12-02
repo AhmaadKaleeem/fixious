@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
+import { preload } from 'react-dom'
 import { Link } from 'react-router'
-import fixiousLogo from '../../../../Assets/fixious-logo-primary.webp'
-import fixiousReverseLogo from '../../../../Assets/fixious-logo-reverse.webp'
+const fixiousLogo = '/fixious-logo-primary.webp'
+const fixiousReverseLogo = '/fixious-logo-reverse.webp'
 import heroPhoto from '../../../../Assets/hero_img-optimized.webp'
 import navBarPerson from '../../../../Assets/nav_bar (4).webp'
 import blockedDrainPhoto from '../../../../Assets/05_waste_blocked_storm_drain-optimized.webp'
@@ -313,6 +314,7 @@ function BrandFooter({ showSectionLinks = true }) {
 
 export function LandingPage() {
   const [activeSection, setActiveSection] = useState('')
+  preload(heroPhoto, { as: 'image', fetchPriority: 'high' })
   const heroImage = useImageLoadingState()
   const firstReportImage = useImageLoadingState()
   const secondReportImage = useImageLoadingState()
@@ -670,7 +672,7 @@ export function SignInPlaceholder() {
       <header className="site-header site-header--simple">
         <div className="site-header__inner">
           <Link className="brand-link" to="/" aria-label="Fixious home">
-            <img src={fixiousLogo} alt="Fixious" width="2472" height="558" />
+            <img src={fixiousLogo} alt="Fixious" width="744" height="168" />
           </Link>
           <Link className="sign-in-return" to="/">Back to home</Link>
         </div>
