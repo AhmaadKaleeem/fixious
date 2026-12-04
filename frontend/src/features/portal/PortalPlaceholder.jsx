@@ -1,7 +1,8 @@
 import { Link } from 'react-router'
-import fixiousLogo from '../../../../Assets/fixious-logo-primary.png'
-import fixiousReverseLogo from '../../../../Assets/fixious-logo-reverse.png'
 import './PortalPlaceholder.css'
+
+const fixiousLogo = '/fixious-logo-primary.webp'
+const fixiousReverseLogo = '/fixious-logo-reverse.webp'
 
 export default function PortalPlaceholder() {
   return (
@@ -9,7 +10,7 @@ export default function PortalPlaceholder() {
       <a className="skip-link" href="#portal-main">Skip to content</a>
       <header className="portal-placeholder__header">
         <Link className="portal-placeholder__brand" to="/" aria-label="Fixious home">
-          <img src={fixiousLogo} alt="Fixious" width="2472" height="558" />
+          <img src={fixiousLogo} alt="Fixious" width="744" height="168" />
         </Link>
         <span className="portal-placeholder__label">Account</span>
       </header>
@@ -26,7 +27,7 @@ export default function PortalPlaceholder() {
       </main>
 
       <footer className="portal-placeholder__footer">
-        <img src={fixiousReverseLogo} alt="Fixious" width="2472" height="558" />
+        <img src={fixiousReverseLogo} alt="Fixious" width="744" height="168" />
         <p>Report local problems and find volunteer activities in Islamabad and Rawalpindi.</p>
       </footer>
     </div>
