@@ -9,6 +9,20 @@ At the start of every Fixious chat, load and follow this file and `docs/engineer
 ## Read for every task
 
 - [`docs/engineering/principles.md`](docs/engineering/principles.md) for shared engineering and agent principles.
+- [`SYSTEM_DESIGN.md`](SYSTEM_DESIGN.md) §8 (architecture), §10 (module and route boundaries), §11 (layered module structure) and §17.3 (repository structure). The binding rules below summarize them; read the sections before planning any code change.
+
+## Binding architecture rules
+
+Check every task against these before starting. Stop and ask if a task would break one.
+
+- **Repository:** one repo with `frontend/`, `backend/` and root docs. No new apps, `apps/` tree or second frontend.
+- **Frontend:** one React/Vite JavaScript app, feature-oriented under `src/features/`. Public site and signed-in portal are separate route areas in that app, sharing only design tokens and the API client in `src/api/`.
+- **Backend:** NestJS modular monolith, one feature module per business capability. Inside a module: `presentation/` → `application/` → `domain/` → `infrastructure/`. Add a layer only when it protects a real boundary.
+- **Dependency direction:** domain and application code never import TypeORM, NestJS HTTP objects, provider SDKs or infrastructure. Infrastructure implements ports declared by inner layers.
+- **Module ownership:** a module owns its tables and repositories. Other modules use its narrow application contracts, never its repositories.
+- **Database:** Supabase Free hosting PostgreSQL as the system of record (`SYSTEM_DESIGN.md` §17.2.1). NestJS exclusively owns APIs, identity and authorization; no Supabase Auth, auto-generated APIs or browser access to tables. Supabase Storage, Realtime and pgvector only through adapters when a module needs them. All database changes via TypeORM migrations. No DB credentials or Supabase keys in frontend code or Git; pooled connections, never one per request.
+- **Authorization:** enforced by the API in use cases or a shared policy layer. Frontend guards only shape navigation.
+- **No external templates or copied apps:** university requirements rule out cloning or adapting third-party starters, admin templates or UI kits. Write Fixious screens and modules ourselves within the stack the docs already approve.
 
 ## Read when the task touches
 

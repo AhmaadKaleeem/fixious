@@ -260,7 +260,7 @@ Identity establishes the user and manages credentials/sessions. It does not deci
 | Session absolute expiry | 90 days | Established baseline |
 | Password hashing | Argon2id with benchmarked parameters | Established baseline |
 | Password length | Minimum 12, maximum 128; allow passphrases | Established baseline |
-| Email verification | Single-use, hashed token; 24-hour expiry | Established baseline |
+| Email verification | Single-use, hashed token; 15-minute expiry | Product decision |
 | Password reset | Single-use, hashed token; 30-minute expiry; revoke sessions | Established baseline |
 | JWT signing | HS256 with a cryptographically random secret of at least 256 bits; algorithm pinned by the API | Approved; see `docs/engineering/foundation-identity-readiness.md` D-09 |
 | Access-token revocation | Access token carries session ID; centralized guard checks active session on protected requests and fails closed if PostgreSQL is unavailable | Approved; see D-02 |
@@ -498,6 +498,21 @@ Do not optimize for an arbitrary 100% coverage target. Prioritize the workflows 
 - In production route the public same-origin `/api` path through a reverse proxy to NestJS; preserve the expected public host/origin and do not expose the backend directly. Verify browser cookie and proxy behavior before release.
 - Back up PostgreSQL and define a restore procedure before production data is accepted.
 - Choose frontend hosting, API hosting, object storage and email provider based on actual cost, access and operational constraints; these providers are not selected in this document.
+
+## 17.2.1 Hosted database: Supabase PostgreSQL (approved 2026-12-04)
+
+Fixious starts on **Supabase Free**. PostgreSQL is the system of record. NestJS exclusively owns the application APIs, identity and business authorization; Supabase provides managed PostgreSQL plus optional platform services. Docker Compose PostgreSQL remains the reproducible local setup.
+
+1. **PostgreSQL as the system of record.** Application data lives in standard PostgreSQL tables owned by NestJS modules (§10.1). Do not use Supabase-only schema features for application behavior.
+2. **NestJS owns APIs, identity and authorization.** Browser clients talk only to the NestJS API under `/api/v1`, never directly to database tables. Do not use Supabase Auth, auto-generated REST/GraphQL APIs, Edge Functions or Row Level Security as the application's authorization layer.
+3. **Optional Supabase integrations through adapters.** Supabase Storage, Realtime and pgvector may be introduced only when a module needs them, each behind an application port with an infrastructure adapter (§11), so domain and application code never import a Supabase SDK. pgvector is enabled through a TypeORM migration. Any browser-facing use (for example signed upload URLs or Realtime channels) must be issued and scoped by NestJS authorization and reviewed when the module is designed.
+4. **Migrations.** Every database change, including extensions, goes through TypeORM migrations. No schema edits in the Supabase dashboard; `synchronize` stays off.
+5. **Security.** Never put database credentials, connection strings, or anon/service-role keys in frontend code, the frontend bundle, or Git. `DATABASE_URL` and any service-role key live only in the backend's environment.
+6. **Connection management.** Use a bounded TypeORM connection pool created once per process, sized within the plan's connection limit. Never open a database connection per request.
+7. **Backups.** Free-tier availability is not a backup strategy. Set up independent backups and a tested restore procedure before accepting real production data.
+8. **Upgrade path.** Upgrade to Supabase Pro (or move to another managed PostgreSQL provider) before the public production launch if free-tier limits conflict with reliability, backup or privacy requirements. Rules 1–4 keep a provider move to a connection-string change, data migration and adapter swap.
+9. **Capacity.** Monitor database size, active connections, API latency and storage consumption.
+
 ## 17.3 Repository structure
 
 The approved structure is one repository with the existing `frontend/`, `backend/`, and root documentation folders. Keep these boundaries. Do not split repositories or move them into a new `apps/` tree unless actual implementation needs demonstrate a problem with the current layout.
@@ -525,8 +540,9 @@ Each feature is a vertical slice: frontend, backend, database, authorization and
 | Organization evidence | Manual platform-admin verification is approved. Define evidence requirements when the organization application is implemented; the administrator must also explicitly approve the nominated initial manager. |
 | Additional memberships | Define how organization managers add further members when that workflow is implemented. |
 | University affiliation | Define accepted evidence and access scope before university-specific reporting. |
-| Deployment topology | Same-origin app/API path is approved; select hosting and prove reverse-proxy/browser behavior before production release. |
-| Object storage provider | Select after cost, access and privacy review when media enters scope. |
+| Deployment topology | Same-origin app/API path is approved; select hosting and prove reverse-proxy/browser behavior before production release. Hosted PostgreSQL is Supabase (§17.2.1). |
+| Database backups | Supabase free tier is not a backup strategy; establish independent backups and a tested restore before production data, and upgrade before public launch if free-tier limits conflict with reliability, backup or privacy (§17.2.1). |
+| Object storage provider | Supabase Storage is an optional candidate behind a storage adapter (§17.2.1); confirm after cost, access and privacy review when media enters scope. |
 | Email provider | Local SMTP capture for development is approved; select production provider for deployment. |
 | Rate-limit storage at scale | Initial deployment is one API process; select shared storage before running multiple replicas. Do not add Redis without a separately approved need. |
 | MFA implementation | Required for platform administrators before production; select implementation during Identity work. |
