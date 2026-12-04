@@ -270,7 +270,7 @@ function SiteHeader({ activeSection }) {
     </header>
   )
 }
-function BrandFooter({ showSectionLinks = true }) {
+function BrandFooter() {
   return (
     <footer className="site-footer">
       <div className="site-footer__inner">
@@ -281,31 +281,27 @@ function BrandFooter({ showSectionLinks = true }) {
             </Link>
             <p>Civic reporting and volunteer activities for Islamabad and Rawalpindi.</p>
           </div>
-          {showSectionLinks && (
-            <nav className="footer-nav" aria-label="Footer navigation">
-              <div className="footer-nav__group">
-                <h2>Explore</h2>
-                <a href="#reporting">How it works</a>
-                <a href="#activities">Volunteer activities</a>
-              </div>
-              <div className="footer-nav__group">
-                <h2>Your Fixious</h2>
-                <Link to="/sign-in">Sign in</Link>
-                <Link to="/sign-in">Report a problem</Link>
-              </div>
-            </nav>
-          )}
+          <nav className="footer-nav" aria-label="Footer navigation">
+            <div className="footer-nav__group">
+              <h2>Explore</h2>
+              <a href="#reporting">How it works</a>
+              <a href="#activities">Volunteer activities</a>
+            </div>
+            <div className="footer-nav__group">
+              <h2>Your Fixious</h2>
+              <Link to="/sign-in">Sign in</Link>
+              <Link to="/sign-in">Report a problem</Link>
+            </div>
+          </nav>
         </div>
         <div className="site-footer__bottom">
           <span>Fixious in Islamabad and Rawalpindi</span>
-          {showSectionLinks && (
-            <a className="footer-top-link" href="#home">
-              Back to top
-              <svg viewBox="0 0 20 20" aria-hidden="true">
-                <path d="M10 16V4m0 0L5 9m5-5 5 5" />
-              </svg>
-            </a>
-          )}
+          <a className="footer-top-link" href="#home">
+            Back to top
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 16V4m0 0L5 9m5-5 5 5" />
+            </svg>
+          </a>
         </div>
       </div>
     </footer>
@@ -658,35 +654,5 @@ export function LandingPage() {
 
       <BrandFooter />
     </div>
-  )
-}
-
-export function SignInPlaceholder() {
-  const titleRef = useRef(null)
-
-  useEffect(() => titleRef.current?.focus({ preventScroll: true }), [])
-
-  return (
-    <>
-      <a className="skip-link" href="#main-content">Skip to content</a>
-      <header className="site-header site-header--simple">
-        <div className="site-header__inner">
-          <Link className="brand-link" to="/" aria-label="Fixious home">
-            <img src={fixiousLogo} alt="Fixious" width="744" height="168" />
-          </Link>
-          <Link className="sign-in-return" to="/">Back to home</Link>
-        </div>
-      </header>
-      <main id="main-content" className="sign-in-notice">
-        <div className="sign-in-notice__content">
-          <h1 id="report-notice-title" ref={titleRef} tabIndex={-1}>Reporting isn’t open yet.</h1>
-          <p>
-            Report submission and sign-in aren’t available yet. Visit the home page for the reporting steps and volunteer information.
-          </p>
-          <Link className="button button--primary" to="/">Back to home</Link>
-        </div>
-      </main>
-      <BrandFooter showSectionLinks={false} />
-    </>
   )
 }
